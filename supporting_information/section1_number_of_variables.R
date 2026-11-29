@@ -520,6 +520,10 @@ likelihood_differences_with_surprisal_term_figure <- p_pooled_likelihoods / p_la
 
 ggsave("figures/likelihood_differences_with_surprisal_term.png",
        plot = likelihood_differences_with_surprisal_term_figure, width = 8, height = 8)
+## The same figure as vector graphics, for the paper
+ggsave("figures/likelihood_differences_with_surprisal_term.pdf",
+       plot = likelihood_differences_with_surprisal_term_figure, width = 8, height = 8,
+       device = cairo_pdf)
 
 ## ---- Model Predictions Figure (Figure S1) ----
 ## Drawn like the main text's Figure 1 (../analysis/main_analysis.R), at its
@@ -751,4 +755,13 @@ ggsave(
   height   = 7.5,
   units    = "in",
   dpi      = 300
+)
+## The same figure as vector graphics, for the paper
+ggsave(
+  filename = "figures/with_surprisal_term_figure.pdf",
+  plot     = prediction_figure,
+  width    = 7,
+  height   = 7.5,
+  units    = "in",
+  device   = cairo_pdf
 )

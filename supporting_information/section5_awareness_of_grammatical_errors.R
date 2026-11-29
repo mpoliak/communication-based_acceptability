@@ -778,6 +778,10 @@ if (interactive()) print(p_yes_responses)
 
 ggsave(paste0("figures/s5_", task_name, "_yes_responses.png"),
        p_yes_responses, width = 8, height = 5.5)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_yes_responses.pdf"),
+       p_yes_responses, width = 8, height = 5.5,
+       device = cairo_pdf)
 
 
 ## ---- Figure: acceptability on the trials judged correctly ----
@@ -850,6 +854,10 @@ if (interactive()) print(p_acceptability)
 
 ggsave(paste0("figures/s5_", task_name, "_correct_trials.png"),
        p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_correct_trials.pdf"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in",
+       device = cairo_pdf)
 
 
 print("Done.")
@@ -1766,6 +1774,10 @@ if (interactive()) print(p_yes_responses)
 
 ggsave(paste0("figures/s5_", task_name, "_yes_responses.png"),
        p_yes_responses, width = 8, height = 5.5)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_yes_responses.pdf"),
+       p_yes_responses, width = 8, height = 5.5,
+       device = cairo_pdf)
 
 
 ## ---- Figure: acceptability on the trials judged correctly ----
@@ -1838,6 +1850,10 @@ if (interactive()) print(p_acceptability)
 
 ggsave(paste0("figures/s5_", task_name, "_correct_trials.png"),
        p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_correct_trials.pdf"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in",
+       device = cairo_pdf)
 
 
 print("Done.")
@@ -2611,6 +2627,10 @@ if (interactive()) print(p_yes_responses)
 
 ggsave(paste0("figures/s5_", task_name, "_yes_responses.png"),
        p_yes_responses, width = 8, height = 5.5)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_yes_responses.pdf"),
+       p_yes_responses, width = 8, height = 5.5,
+       device = cairo_pdf)
 
 
 ## ---- Figure: acceptability on the trials judged correctly ----
@@ -2684,6 +2704,10 @@ if (interactive()) print(p_acceptability)
 
 ggsave(paste0("figures/s5_", task_name, "_correct_trials.png"),
        p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_correct_trials.pdf"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in",
+       device = cairo_pdf)
 
 
 print("Done.")
@@ -3264,6 +3288,10 @@ if (interactive()) print(p_acceptability)
 
 ggsave(paste0("figures/s5_", task_name, "_all_trials.png"),
        p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_all_trials.pdf"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in",
+       device = cairo_pdf)
 
 
 print("Done.")
@@ -3981,6 +4009,10 @@ if (interactive()) print(p_correctness)
 
 ggsave(paste0("figures/s5_", task_name, "_correctness.png"),
        p_correctness, width = 8, height = 5.5)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_correctness.pdf"),
+       p_correctness, width = 8, height = 5.5,
+       device = cairo_pdf)
 
 
 ## ---- Figure: acceptability on the trials identified correctly ----
@@ -4054,6 +4086,10 @@ if (interactive()) print(p_acceptability)
 
 ggsave(paste0("figures/s5_", task_name, "_correct_trials.png"),
        p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_correct_trials.pdf"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in",
+       device = cairo_pdf)
 
 
 print("Done.")
@@ -4605,6 +4641,10 @@ if (interactive()) print(p_acceptability)
 
 ggsave(paste0("figures/s5_", task_name, "_all_trials.png"),
        p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(paste0("figures/s5_", task_name, "_all_trials.pdf"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in",
+       device = cairo_pdf)
 
 
 print("Done.")
@@ -4827,6 +4867,10 @@ if (interactive()) print(p_dataset_likelihoods)
 
 ggsave("figures/s5_likelihood_differences.png",
        plot = p_dataset_likelihoods, width = 8, height = 11)
+## The same figure as vector graphics, for the paper
+ggsave("figures/s5_likelihood_differences.pdf",
+       plot = p_dataset_likelihoods, width = 8, height = 11,
+       device = cairo_pdf)
 
 
 print("Done.")

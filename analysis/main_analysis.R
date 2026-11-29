@@ -996,6 +996,10 @@ likelihood_differences_figure <- p_main_likelihoods / p_language_likelihoods +
 
 ggsave("figures/likelihood_differences.png",
        plot = likelihood_differences_figure, width = 8, height = 8)
+## The same figure as vector graphics, for the paper
+ggsave("figures/likelihood_differences.pdf",
+       plot = likelihood_differences_figure, width = 8, height = 8,
+       device = cairo_pdf)
 
 ## ---- Plotting Helpers ----
 YLIM <- c(0, 8)
@@ -1241,12 +1245,62 @@ p_residuals <- ggplot(
 
 ggsave(p_residuals, filename = "figures/residuals_by_surprisal.png",
        width = 7, height = 7.9, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(p_residuals, filename = "figures/residuals_by_surprisal.pdf",
+       width = 7, height = 7.9, units = "in",
+       device = cairo_pdf)
 
 ## Observed against predicted for all five models. Colour shows the DL distance
 ## and, within it, sentence surprisal: light = low, dark = high, on one shared
 ## range of bits. Each DL distance gets its own colour scale (ggnewscale).
 x_range_all <- range(all_models_data$predicted)
 surprisal_limits <- range(all_models_data$sum_surprisal)
+
+## The least-squares lines of observed on predicted acceptability in each panel,
+## over all the points shown and over the points of each DL distance, drawn over
+## the range of the predictions they are fit to. The binary and gradient models
+## predict a single rating per DL distance (as does the communication model for
+## the error-free Korean sentences), so within one the line has no slope to
+## estimate: a short horizontal segment marks its mean observed rating.
+best_fit_lines <- bind_rows(
+  all_models_data %>% mutate(fit_group = "All"),
+  all_models_data %>% mutate(fit_group = paste("DL", dl_label))
+) %>%
+  group_by(row_label, model, fit_group) %>%
+  summarize(
+    single_prediction = max(predicted) - min(predicted) < 1e-6,
+    mean_predicted = mean(predicted),
+    mean_observed = mean(observed),
+    slope = ifelse(single_prediction, 0, cov(predicted, observed) / var(predicted)),
+    x_start = ifelse(single_prediction, mean_predicted - 0.4, min(predicted)),
+    x_end = ifelse(single_prediction, mean_predicted + 0.4, max(predicted)),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    y_start = mean_observed + slope * (x_start - mean_predicted),
+    y_end = mean_observed + slope * (x_end - mean_predicted),
+    fit_group = factor(fit_group, levels = c("DL 0", "DL 1", "DL 3", "All"))
+  ) %>%
+  arrange(fit_group)
+
+print(best_fit_lines %>%
+        filter(!single_prediction) %>%
+        select(model, row_label, fit_group, slope) %>%
+        pivot_wider(names_from = fit_group, values_from = slope),
+      n = Inf)
+
+BEST_FIT_COLORS <- c(setNames(DL_COLORS_SHOWN, paste("DL", names(DL_COLORS_SHOWN))),
+                     "All" = "black")
+
+## The highest correlation of each row is set in bold
+all_models_correlations <- all_models_correlations %>%
+  group_by(row_label) %>%
+  mutate(fontface = ifelse(r == max(r), "bold", "plain")) %>%
+  ungroup()
+
+print(all_models_correlations %>%
+        filter(fontface == "bold") %>%
+        select(row_label, model, r))
 
 p_observed_vs_predicted_all <- ggplot(all_models_data, aes(x = predicted, y = observed)) +
   geom_abline(intercept = 0, slope = 1, linetype = "dashed", colour = "grey60",
@@ -1265,6 +1319,7 @@ p_observed_vs_predicted_all <- ggplot(all_models_data, aes(x = predicted, y = ob
     limits = surprisal_limits,
     breaks = c(100, 250, 400),
     guide = guide_colourbar(barwidth = unit(55, "pt"), barheight = unit(5, "pt"),
+                            display = "rectangles",
                             title.position = "top", order = 1)
   ) +
   ## DL 1, on a colour scale of its own
@@ -1281,6 +1336,7 @@ p_observed_vs_predicted_all <- ggplot(all_models_data, aes(x = predicted, y = ob
     limits = surprisal_limits,
     breaks = c(100, 250, 400),
     guide = guide_colourbar(barwidth = unit(55, "pt"), barheight = unit(5, "pt"),
+                            display = "rectangles",
                             title.position = "top", order = 2)
   ) +
   ## DL 3, on a colour scale of its own
@@ -1297,12 +1353,43 @@ p_observed_vs_predicted_all <- ggplot(all_models_data, aes(x = predicted, y = ob
     limits = surprisal_limits,
     breaks = c(100, 250, 400),
     guide = guide_colourbar(barwidth = unit(55, "pt"), barheight = unit(5, "pt"),
+                            display = "rectangles",
                             title.position = "top", order = 3)
   ) +
   scale_size_identity() +
+  ## The best-fit lines, the one over all the points below those of the DL
+  ## distances, each over a white line that sets it off from what is under it
+  geom_segment(
+    data = filter(best_fit_lines, fit_group == "All"),
+    aes(x = x_start, y = y_start, xend = x_end, yend = y_end),
+    colour = "white", linewidth = 1
+  ) +
+  ggnewscale::new_scale_colour() +
+  geom_segment(
+    data = filter(best_fit_lines, fit_group == "All"),
+    aes(x = x_start, y = y_start, xend = x_end, yend = y_end, colour = fit_group),
+    linewidth = 0.5
+  ) +
+  geom_segment(
+    data = filter(best_fit_lines, fit_group != "All"),
+    aes(x = x_start, y = y_start, xend = x_end, yend = y_end),
+    colour = "white", linewidth = 1
+  ) +
+  geom_segment(
+    data = filter(best_fit_lines, fit_group != "All"),
+    aes(x = x_start, y = y_start, xend = x_end, yend = y_end, colour = fit_group),
+    linewidth = 0.6
+  ) +
+  scale_colour_manual(
+    name = "Best fit",
+    values = BEST_FIT_COLORS,
+    limits = names(BEST_FIT_COLORS),
+    guide = guide_legend(title.position = "top", order = 4, nrow = 1,
+                         keywidth = unit(12, "pt"), keyheight = unit(6, "pt"))
+  ) +
   geom_label(
     data = all_models_correlations,
-    aes(x = x_range_all[1], y = 7, label = label),
+    aes(x = x_range_all[1], y = 7, label = label, fontface = fontface),
     hjust = 0,
     vjust = 1,
     size = 2.2,
@@ -1324,6 +1411,10 @@ p_observed_vs_predicted_all <- ggplot(all_models_data, aes(x = predicted, y = ob
 ## figure only adds blank space above and below them
 ggsave(p_observed_vs_predicted_all, filename = "figures/observed_vs_predicted.png",
        width = 7, height = 7.6, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(p_observed_vs_predicted_all, filename = "figures/observed_vs_predicted.pdf",
+       width = 7, height = 7.6, units = "in",
+       device = cairo_pdf)
 
 ## ---- Figure 1: Qualitative Predictions (Model Curves over Surprisal) ----
 ## Human judgments and the predictions of the binary, gradient and communication
@@ -1639,6 +1730,15 @@ ggsave(
   height   = 7.5,
   units    = "in",
   dpi      = 300
+)
+## The same figure as vector graphics, for the paper
+ggsave(
+  filename = "figures/qualitative_predictions.pdf",
+  plot     = qualitative_predictions_figure,
+  width    = 7,
+  height   = 7.5,
+  units    = "in",
+  device   = cairo_pdf
 )
 
 print("Done.")

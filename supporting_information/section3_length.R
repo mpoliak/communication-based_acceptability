@@ -626,6 +626,10 @@ likelihood_differences_figure <- p_pooled_likelihoods / p_language_likelihoods +
 
 ggsave("figures/likelihood_differences_length.png",
        plot = likelihood_differences_figure, width = 8, height = 8)
+## The same figure as vector graphics, for the paper
+ggsave("figures/likelihood_differences_length.pdf",
+       plot = likelihood_differences_figure, width = 8, height = 8,
+       device = cairo_pdf)
 
 ## ---- Curve Figure (Figure S5) ----
 ## The main text's Figure 1 with length in place of surprisal: item-mean ratings
@@ -858,4 +862,13 @@ ggsave(
   height   = 7.5,
   units    = "in",
   dpi      = 300
+)
+## The same figure as vector graphics, for the paper
+ggsave(
+  filename = "figures/curves_length.pdf",
+  plot     = prediction_figure,
+  width    = 7,
+  height   = 7.5,
+  units    = "in",
+  device   = cairo_pdf
 )

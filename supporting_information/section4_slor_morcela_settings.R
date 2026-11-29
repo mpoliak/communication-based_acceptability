@@ -773,6 +773,10 @@ p_settings_likelihoods <- ggplot(settings_plot_data) +
 
 ggsave("figures/s4_slor_morcela_settings.png",
        plot = p_settings_likelihoods, width = 8, height = 10)
+## The same figure as vector graphics, for the paper
+ggsave("figures/s4_slor_morcela_settings.pdf",
+       plot = p_settings_likelihoods, width = 8, height = 10,
+       device = cairo_pdf)
 
 ## ---- Figure: Predictions by Surprisal of the Sentence as Shown ----
 ## For SLOR and MORCELA, in each experiment and in the fit to all 8 languages:
@@ -926,3 +930,8 @@ p_predictions_by_shown_surprisal <- ggplot(
 ggsave(p_predictions_by_shown_surprisal,
        filename = "figures/s4_slor_morcela_predictions_by_shown_surprisal.png",
        width = 4.5, height = 8, units = "in", dpi = 300)
+## The same figure as vector graphics, for the paper
+ggsave(p_predictions_by_shown_surprisal,
+       filename = "figures/s4_slor_morcela_predictions_by_shown_surprisal.pdf",
+       width = 4.5, height = 8, units = "in",
+       device = cairo_pdf)

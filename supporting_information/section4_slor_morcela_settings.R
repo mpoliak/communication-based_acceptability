@@ -42,9 +42,10 @@
 ## Produces figures/s4_slor_morcela_settings.png and writes every
 ## log-likelihood and MORCELA weight to
 ## outputs/s4_slor_morcela_settings_likelihoods.csv. Its last part draws
-## figures/s4_slor_morcela_residuals_by_shown_surprisal.png from the main text's
-## per-experiment SLOR and MORCELA predictions in all nine experiments
-## (../analysis/outputs/observed_vs_predicted.csv), without refitting.
+## figures/s4_slor_morcela_predictions_by_shown_surprisal.png from the main
+## text's SLOR and MORCELA predictions in the nine experiments and in the fit to
+## all 8 languages (../analysis/outputs/observed_vs_predicted.csv), without
+## refitting.
 ## Run from inside supporting_information/:
 ##   mkdir -p ../logs
 ##   LC_ALL=en_US.UTF-8 Rscript section4_slor_morcela_settings.R \
@@ -773,122 +774,155 @@ p_settings_likelihoods <- ggplot(settings_plot_data) +
 ggsave("figures/s4_slor_morcela_settings.png",
        plot = p_settings_likelihoods, width = 8, height = 10)
 
-## ---- Figure: Residuals by Surprisal of the Sentence as Shown ----
-## For SLOR and MORCELA, in each experiment: every sentence's observed mean
-## rating minus the rating the model predicts for it, against the surprisal of
-## the sentence participants read (with its exchanges), i.e. minus the log
-## probability that SLOR and MORCELA take as input. Above zero, a sentence was
-## rated higher than the model predicts; below zero, lower.
+## ---- Figure: Predictions by Surprisal of the Sentence as Shown ----
+## For SLOR and MORCELA, in each experiment and in the fit to all 8 languages:
+## participants' ratings and the ratings the model predicts for the same
+## sentences, each as a smooth of the surprisal of the sentence participants read
+## (with its exchanges), i.e. minus the log probability that SLOR and MORCELA take
+## as input, one smooth per DL distance.
 ##
 ## The predictions are the main text's (Goldfish 1000mb + model-initial
-## unigram, the main setting above), from the per-experiment fits of
+## unigram, the main setting above), from the fits of
 ## ../analysis/main_analysis.R, which writes them to
 ## ../analysis/outputs/observed_vs_predicted.csv. They leave out every random
 ## effect (the item intercepts, and the by-item slopes of the controlled English
 ## experiment), so each prediction comes from the score alone. Nothing is refit
-## here. One point per item and condition (DL distance up to 3, the data the
+## here. One row per item and condition (DL distance up to 3, the data the
 ## models were fit to), with the DL buckets and colours of Figure 1: the 45
-## sentences at DL 2 are drawn with DL 1, as in Figure 1.
-residuals_data <- read_csv(
+## sentences at DL 2 are counted with DL 1, as in Figure 1.
+predictions_data <- read_csv(
   "../analysis/outputs/observed_vs_predicted.csv",
   show_col_types = FALSE
 ) %>%
-  filter(
-    experiment != "all_experiments",
-    model %in% c("SLOR", "MORCELA")
-  ) %>%
+  filter(model %in% c("SLOR", "MORCELA")) %>%
   mutate(
-    language = label_language(experiment),
+    ## The row of each panel: "All Languages" first, then the experiments
+    panel_row = ifelse(experiment == "all_experiments", "All Languages",
+                       as.character(label_language(language))),
+    panel_row = factor(panel_row, levels = c("All Languages", levels(label_language("da")))),
     ## The models in the order of the main text's figures (MODEL_LEVELS)
     model = factor(model, levels = intersect(MODEL_LEVELS, c("SLOR", "MORCELA"))),
-    dl_distance_bucket = bucket_dl(dl_distance),
+    dl_distance_bucket = droplevels(bucket_dl(dl_distance)),
     residual = observed - predicted
   )
 
-## All nine experiments, each with the same sentences for both models, and a
-## prediction for every sentence
+## All nine experiments and the 8-language fit (without the controlled English
+## experiment), each with the same sentences for both models, and a prediction
+## for every sentence
 stopifnot(
-  n_distinct(residuals_data$language) == 9,
-  !anyNA(residuals_data$language),
-  !anyNA(residuals_data$dl_distance_bucket),
-  sum(residuals_data$model == "SLOR") == sum(residuals_data$model == "MORCELA"),
-  all(is.finite(residuals_data$predicted))
+  n_distinct(predictions_data$panel_row) == 10,
+  !anyNA(predictions_data$panel_row),
+  !anyNA(predictions_data$dl_distance_bucket),
+  !("en_exp" %in% predictions_data$language[predictions_data$experiment == "all_experiments"]),
+  sum(predictions_data$model == "SLOR") == sum(predictions_data$model == "MORCELA"),
+  all(is.finite(predictions_data$predicted))
 )
 
 ## Each sentence's surprisal as shown (shown_surprisal, taken from setup.R's item
-## means at the top of the script)
-residuals_shown_data <- residuals_data %>%
+## means at the top of the script; its experiment column is the language code)
+predictions_shown_data <- predictions_data %>%
   left_join(shown_surprisal,
-            by = c("experiment", "item", "condition", "n_words"),
+            by = c("language" = "experiment", "item", "condition", "n_words"),
             relationship = "many-to-one")
 
 ## Every sentence matched, and to the right one: same DL distance, mean rating
 ## and original surprisal; the original sentences' two surprisals are equal
 stopifnot(
-  nrow(residuals_shown_data) == nrow(residuals_data),
-  !anyNA(residuals_shown_data$shown_surprisal),
-  residuals_shown_data$dl_distance == residuals_shown_data$dl_distance_setup,
-  abs(residuals_shown_data$observed - residuals_shown_data$response_setup) < 1e-8,
-  abs(residuals_shown_data$sum_surprisal - residuals_shown_data$sum_surprisal_setup) < 1e-6,
-  with(filter(residuals_shown_data, condition == "original"),
+  nrow(predictions_shown_data) == nrow(predictions_data),
+  !anyNA(predictions_shown_data$shown_surprisal),
+  predictions_shown_data$dl_distance == predictions_shown_data$dl_distance_setup,
+  abs(predictions_shown_data$observed - predictions_shown_data$response_setup) < 1e-8,
+  abs(predictions_shown_data$sum_surprisal - predictions_shown_data$sum_surprisal_setup) < 1e-6,
+  with(filter(predictions_shown_data, condition == "original"),
        abs(shown_surprisal - sum_surprisal) < 1e-6)
 )
 
-## Mean residual per model, experiment and DL distance
-residuals_shown_data %>%
-  group_by(model, language, dl_distance_bucket) %>%
+## The nine experiments, without the 8-language fit, for the numbers below
+by_experiment_data <- predictions_shown_data %>%
+  filter(experiment != "all_experiments")
+
+## Mean observed minus predicted rating per model, experiment and DL distance
+by_experiment_data %>%
+  group_by(model, panel_row, dl_distance_bucket) %>%
   summarize(mean_residual = mean(residual), .groups = "drop") %>%
   pivot_wider(names_from = dl_distance_bucket, values_from = mean_residual) %>%
   print(n = Inf)
 
 ## Mean surprisal as shown and of the original, and the linear slope of the
-## residuals over the surprisal as shown (rating points per 100 bits)
-residuals_shown_data %>%
+## observed minus predicted ratings over the surprisal as shown (rating points
+## per 100 bits; positive: the prediction falls more steeply than the ratings)
+by_experiment_data %>%
   filter(model == "SLOR") %>%
   group_by(dl_distance_bucket) %>%
   summarize(n = n(), mean_shown = mean(shown_surprisal),
             mean_original = mean(sum_surprisal), .groups = "drop") %>%
   print()
 
-residuals_shown_data %>%
-  group_by(model, language, dl_distance_bucket) %>%
+residual_slopes <- by_experiment_data %>%
+  group_by(model, panel_row, dl_distance_bucket) %>%
   summarize(slope_per_100_bits = 100 * cov(shown_surprisal, residual) / var(shown_surprisal),
-            .groups = "drop") %>%
+            .groups = "drop")
+residual_slopes %>%
   pivot_wider(names_from = dl_distance_bucket, values_from = slope_per_100_bits) %>%
   print(n = Inf)
 
-## Drawn like the main text's residual figure (Figure 3), with one smooth line
-## per DL distance
-p_residuals_by_shown_surprisal <- ggplot(
-  residuals_shown_data,
-  aes(x = shown_surprisal, y = residual, colour = dl_distance_bucket)
+## Number of the nine experiments in which the prediction for error-free
+## sentences falls more steeply with surprisal than the ratings
+residual_slopes %>%
+  filter(dl_distance_bucket == "0") %>%
+  group_by(model) %>%
+  summarize(n_steeper_prediction = sum(slope_per_100_bits > 0), n_experiments = n(),
+            .groups = "drop") %>%
+  print()
+
+## One row per panel and sentence, for each of the two curves
+predictions_long <- predictions_shown_data %>%
+  pivot_longer(c(observed, predicted), names_to = "source", values_to = "rating") %>%
+  mutate(
+    source = factor(source, levels = c("observed", "predicted"),
+                    labels = c("Participants' ratings", "Model's prediction")),
+    ## "All Languages" on two lines, so the row labels take less width
+    panel_row = fct_relabel(panel_row, ~ sub("All Languages", "All\nLanguages", .x))
+  )
+
+## The x axis stops at 350 bits (the smooths use all sentences); this counts the
+## sentences beyond it
+predictions_shown_data %>%
+  filter(experiment != "all_experiments", model == "SLOR", shown_surprisal > 350) %>%
+  nrow() %>%
+  cat("sentences with a surprisal above 350 bits, outside the x axis:", ., "\n")
+
+p_predictions_by_shown_surprisal <- ggplot(
+  predictions_long,
+  aes(x = shown_surprisal, y = rating, colour = dl_distance_bucket)
 ) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
-  geom_point(aes(shape = dl_distance_bucket), alpha = 0.35, size = 0.9, stroke = 0) +
-  geom_smooth(method = "gam", formula = y ~ s(x, k = 5), se = FALSE, linewidth = 0.6) +
+  geom_smooth(aes(linetype = source), method = "gam", formula = y ~ s(x, k = 4),
+              se = FALSE, linewidth = 0.6) +
   scale_colour_manual(
     name = "DL distance",
-    values = DL_COLORS[c("0", "1-2", "3")],
-    guide = guide_legend(override.aes = list(size = 1.6, alpha = 1, linewidth = 0.6))
+    values = DL_COLORS[c("0", "1-2", "3")]
   ) +
-  scale_shape_manual(
-    name = "DL distance",
-    values = c("0" = 16, "1-2" = 17, "3" = 15)
+  scale_linetype_manual(
+    name = NULL,
+    values = c("Participants' ratings" = "solid", "Model's prediction" = "22")
   ) +
-  scale_y_continuous(breaks = seq(-4, 6, 2)) +
-  facet_grid(language ~ model, switch = "y", axes = "all", axis.labels = "margins") +
-  labs(x = "Surprisal of the sentence as shown (bits)",
-       y = "Observed minus predicted acceptability") +
+  guides(linetype = guide_legend(override.aes = list(colour = "black"),
+                                 keywidth = unit(2, "lines"))) +
+  scale_y_continuous(breaks = c(1, 4, 7)) +
+  coord_cartesian(xlim = c(30, 350), ylim = c(1, 7)) +
+  facet_grid(panel_row ~ model, switch = "y", axes = "all", axis.labels = "margins") +
+  labs(x = "Surprisal of the sentence as shown (bits)", y = "Acceptability rating") +
   theme_print_8pt +
   theme(strip.placement = "outside",
         strip.text.y.left = element_text(angle = 0, hjust = 1),
         panel.spacing.x = unit(6, "pt"),
         panel.spacing.y = unit(4, "pt"),
-        legend.position = "bottom",
+        legend.position = "top",
+        legend.box = "vertical",
+        legend.spacing.y = unit(0, "pt"),
         legend.margin = margin(0, 0, 0, 0),
-        legend.box.margin = margin(-4, 0, 0, 0),
         plot.margin = margin(2, 4, 2, 2))
 
-ggsave(p_residuals_by_shown_surprisal,
-       filename = "figures/s4_slor_morcela_residuals_by_shown_surprisal.png",
-       width = 4.5, height = 7.5, units = "in", dpi = 300)
+ggsave(p_predictions_by_shown_surprisal,
+       filename = "figures/s4_slor_morcela_predictions_by_shown_surprisal.png",
+       width = 4.5, height = 8, units = "in", dpi = 300)

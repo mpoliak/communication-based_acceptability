@@ -8,18 +8,19 @@
 ##   5.2  Binary error detection + acceptability ratings, on the
 ##        length-controlled materials of the English (controlled) experiment
 ##        (../data/en_experimental_binary_error_detection)
-##   5.3  Acceptability ratings only, on the same length-controlled materials
+##   5.3  Binary error detection + acceptability ratings, constructed sentences
+##   5.4  Acceptability ratings only, on the length-controlled materials of 5.2
 ##        with the errors highlighted (../data/en_highlighted_errors)
-##   5.4  Acceptability ratings only, on the constructed sentences
-##   5.5  Binary error detection + acceptability ratings, constructed sentences
-##   5.6  Exchange identification + acceptability ratings, constructed sentences
+##   5.5  Exchange identification + acceptability ratings, constructed sentences
+##   5.6  Acceptability ratings only, on the constructed sentences
 ## and then the figure of the five models' log-likelihoods in the six studies,
 ## with the main text's English and English (controlled) experiments.
 ##
-## 5.1 starts from setup.R; 5.2-5.3 share the set-up of the length-controlled
-## sentences, which follows 5.1; 5.4-5.6 and the figure share the set-up of the
-## constructed sentences, which follows 5.3. Before each part, the objects of
-## the previous part are removed, so that no part uses another part's objects.
+## 5.1 starts from setup.R; 5.2 and 5.4 share the set-up of the length-controlled
+## sentences, which follows 5.1; 5.3, 5.5, 5.6 and the figure share the set-up of
+## the constructed sentences, which follows 5.2. Before each part, the objects of
+## the previous part are removed and the part's set-up is restored, so that no
+## part uses another part's objects.
 ## Outputs: outputs/s5_* and figures/s5_*.
 ## Run from inside supporting_information/:
 ##   mkdir -p ../logs
@@ -243,7 +244,7 @@ non_native <- responses %>%
 cat("excluded as non-native:", length(non_native), "participant(s)\n")
 responses <- responses %>% filter(!participant_id %in% non_native)
 
-## Sections 5.5 and 5.6 exclude the people who took both of those studies,
+## Sections 5.3 and 5.5 exclude the people who took both of those studies,
 ## which show the same sentences: the studies of constructed sentences share
 ## one set of pseudonyms (en_artificial_<n>), so the same id in two of them is
 ## the same person. The participant ids here are pseudonyms given within this
@@ -297,7 +298,7 @@ cat("distinct item-to-condition assignments:",
     "over", n_distinct(judgments$participant_id), "participants\n")
 
 ## Every binary error detection judgment, rated or not, with its sentence: the
-## correctness table and figure use all of them, as in section 5.5
+## correctness table and figure use all of them, as in section 5.3
 judgment_trials <- judgments %>%
   left_join(sentences, by = c("item", "cond"))
 
@@ -324,7 +325,7 @@ cat("item x condition cells seen:", nrow(cells), "of", nrow(sentences),
     "range", min(cells$n), "-", max(cells$n), "\n")
 
 ## ---- Binary error detection: proportion judged correctly ----
-## Over all binary error detection judgments, rated or not (as in section 5.5),
+## Over all binary error detection judgments, rated or not (as in section 5.3),
 ## by condition, and over all conditions
 correctness <- bind_rows(
   judgment_trials %>%
@@ -855,7 +856,7 @@ print("Done.")
 
 
 ## #############################################################################
-## Shared set-up of 5.2-5.3 (the length-controlled sentences)
+## Shared set-up of 5.2 and 5.4 (the length-controlled sentences)
 ## #############################################################################
 ## Start from a clean slate
 rm(list = setdiff(ls(), "get_script_dir"))
@@ -864,7 +865,7 @@ rm(list = setdiff(ls(), "get_script_dir"))
 ## SI Section 5: set-up shared by the two studies of the length-controlled
 ## sentences
 ##
-## Used by parts 5.2 and 5.3. It
+## Used by parts 5.2 and 5.4. It
 ##   - sources setup.R, for the libraries, the plotting theme, the main
 ##     analysis's marginal_logLik(), morcela_weights() and morcela_score(), the
 ##     five models' colours, shapes and legend labels, the main text's
@@ -875,12 +876,12 @@ rm(list = setdiff(ls(), "get_script_dir"))
 ##   - sets the colours of the four conditions, for the binary error detection
 ##     figure;
 ##   - builds the table of the 864 sentences of the main text's English
-##     (controlled) experiment, and checks that 5.2 and 5.3 show them.
+##     (controlled) experiment, and checks that 5.2 and 5.4 show them.
 ##
 ## The sentences: the 72 base items of the English (controlled) experiment,
 ## each in a short, medium and long version, and each version original, with 1
 ## swap, with 3 swaps or shuffled. That makes 12 conditions and 864 sentences.
-## 5.2 shows all 12 conditions, and 5.3 the 9 without the shuffled condition
+## 5.2 shows all 12 conditions, and 5.4 the 9 without the shuffled condition
 ## (648 sentences). In both, every participant sees every base item once, in
 ## one of the conditions. As in the main analysis, the analyses group by the
 ## base item (the main data's item id without its s/m/l suffix), with that
@@ -1014,7 +1015,7 @@ sentences %>%
             max_surprisal = max(sum_surprisal)) %>%
   print(width = Inf)
 
-## ---- The sentences of 5.2 and 5.3 ----
+## ---- The sentences of 5.2 and 5.4 ----
 ## Each study's Surveyor materials file, one row per screen
 materials <- bind_rows(
   controlled_binary_error_detection = read_csv(
@@ -1029,7 +1030,7 @@ materials <- bind_rows(
 
 ## The screens of each trial, with their prompt and answer options: in 5.2, the
 ## binary error detection question (exp_b_comprehension) and the rating
-## (exp_b); in 5.3, the rating only
+## (exp_b); in 5.4, the rating only
 materials %>%
   count(task, experiment, prompt, options, name = "sentences") %>%
   mutate(screen = paste0(task, ", ", experiment, " (", sentences, " sentences): \"",
@@ -1038,7 +1039,7 @@ materials %>%
   writeLines()
 
 ## The sentence is on the row of the trial's first screen (5.2's rating has an
-## empty sentence). 5.3 shows each displaced word in bold red, inside
+## empty sentence). 5.4 shows each displaced word in bold red, inside
 ## <b style="color:red;"> and </b>.
 shown_sentences <- materials %>%
   filter((task == "controlled_binary_error_detection" & experiment == "exp_b_comprehension") |
@@ -1048,10 +1049,10 @@ shown_sentences <- materials %>%
   left_join(sentences %>% select(item, cond, length_level, condition_label, dl_distance, sentence),
             by = c("item", "cond"))
 
-## 5.2 shows all 864 sentences and 5.3 the 648 that are not shuffled, once
+## 5.2 shows all 864 sentences and 5.4 the 648 that are not shuffled, once
 ## each, and every sentence is that of the English (controlled) experiment for
 ## its item, length and condition, character for character: in 5.2 as shown,
-## and in 5.3 once the highlighting is removed
+## and in 5.4 once the highlighting is removed
 stopifnot(
   sum(shown_sentences$task == "controlled_binary_error_detection") == 72 * 12,
   sum(shown_sentences$task == "controlled_highlighted_errors") == 72 * 9,
@@ -1062,7 +1063,7 @@ stopifnot(
         shown_sentences$sentence[shown_sentences$task == "controlled_binary_error_detection"])
 )
 
-## In 5.3, the words in red are exactly those that differ from the word at the
+## In 5.4, the words in red are exactly those that differ from the word at the
 ## same position in the original sentence of the same length, with one
 ## exception: the swapped sentences of the English (controlled) experiment all
 ## end in a full stop, so where the original does not (it ends in "?", "!" or
@@ -1104,13 +1105,13 @@ stopifnot(
   all(highlighted_words$in_red == (highlighted_words$differs & !highlighted_words$full_stop_added))
 )
 
-cat("5.3: words in red per sentence, by condition (number of sentences):\n")
+cat("5.4: words in red per sentence, by condition (number of sentences):\n")
 highlighted_words %>%
   group_by(item, cond, condition_label) %>%
   summarize(words_in_red = sum(in_red), .groups = "drop") %>%
   count(condition_label, words_in_red) %>%
   print()
-cat("5.3: last words not in red that differ from the original's by an added full stop only:",
+cat("5.4: last words not in red that differ from the original's by an added full stop only:",
     sum(highlighted_words$full_stop_added), "\n")
 
 ## Two quirks of the English (controlled) materials show in the highlighting.
@@ -1119,28 +1120,29 @@ cat("5.3: last words not in red that differ from the original's by an added full
 ## although only its capital letter differs from the original's word. And the
 ## 1-swap sentence with DL distance 0 (see above) has its two exchanged words,
 ## "rare" and a dash, in red.
-cat("5.3: words in red that differ from the original's word in capitalization only:\n")
+cat("5.4: words in red that differ from the original's word in capitalization only:\n")
 highlighted_words %>%
   filter(in_red, str_to_lower(word) == str_to_lower(original_word)) %>%
   select(item, cond, word, original_word) %>%
   print()
-cat("5.3: sentences with words in red and a DL distance of 0:\n")
+cat("5.4: sentences with words in red and a DL distance of 0:\n")
 shown_sentences %>%
   filter(task == "controlled_highlighted_errors", dl_distance == 0,
          str_detect(shown_sentence, "color:red")) %>%
   select(item, cond, shown_sentence) %>%
   print(width = Inf)
 
-## Everything defined so far is shared by 5.2 and 5.3; each part below starts
-## by removing what the previous part defined
-shared_objects <- c(ls(), "shared_objects")
+## Everything defined so far is shared by 5.2 and 5.4. It is kept as a list, which
+## each of these parts starts from, after removing what the previous part defined
+length_controlled_setup <- mget(ls())
 
 
 ## #############################################################################
 ## 5.2  Binary error detection + acceptability ratings (length-controlled
 ##      sentences)
 ## #############################################################################
-rm(list = setdiff(ls(), shared_objects))
+rm(list = setdiff(ls(), c("length_controlled_setup", "constructed_setup")))
+invisible(list2env(length_controlled_setup, envir = globalenv()))
 
 ## =============================================================================
 ## SI Section 5.2: Binary error detection + acceptability ratings
@@ -1222,7 +1224,7 @@ cat("excluded as non-native:", length(non_native), "participant(s)\n")
 responses <- responses %>% filter(!participant_id %in% non_native)
 
 ## The participant ids are pseudonyms numbered within this study, as are those
-## of section 5.3 (en_highlighted_<n>), which shows the same sentences, so
+## of section 5.4 (en_highlighted_<n>), which shows the same sentences, so
 ## whether anyone took part in both cannot be checked, and nobody is excluded
 ## for it.
 
@@ -1842,13 +1844,860 @@ print("Done.")
 
 
 ## #############################################################################
-## 5.3  Acceptability ratings with the errors highlighted (length-controlled
-##      sentences)
+## Shared set-up of 5.3, 5.5 and 5.6 (the constructed sentences)
 ## #############################################################################
-rm(list = setdiff(ls(), shared_objects))
+## Start from a clean slate, keeping the set-up of the length-controlled sentences
+rm(list = setdiff(ls(), c("get_script_dir", "length_controlled_setup")))
 
 ## =============================================================================
-## SI Section 5.3: Acceptability ratings with the errors highlighted
+## SI Section 5: set-up shared by the three studies of constructed sentences
+##
+## Used by parts 5.3, 5.5 and 5.6 and the figure below. It
+##   - sources setup.R, for the libraries, the plotting theme, the main
+##     analysis's marginal_logLik(), morcela_weights() and morcela_score(), the
+##     five models' colours, shapes and legend labels, and the main text's
+##     DL-distance colours and buckets (DL_COLORS, DL_BUCKET_LEVELS,
+##     bucket_dl(), YLIM) for the acceptability figures (setup.R also reads the
+##     main experiments' data, which parts 5.3, 5.5 and 5.6 do not use);
+##   - sets the colours of the three conditions, for the correctness figures;
+##   - builds the table of the 243 sentences that all three studies show.
+##
+## The sentences: 27 constructed (artificial) base items, each written in a
+## short, medium and long version, and each version shown original, with 1 swap
+## or with 3 swaps. That makes 9 conditions and 243 sentences, and every
+## participant sees every base item once, in one of the 9 conditions. As in the
+## controlled English experiment of the main text, every item comes in length
+## versions of one base item, so the analyses group by the base item, with that
+## experiment's by-item random effects. Surprisal then varies within item, which
+## is what makes the by-item surprisal slopes identifiable.
+## =============================================================================
+
+## Libraries, plotting theme, helper functions, and the models' colours, shapes
+## and labels
+source("setup.R")
+library(stringdist)
+
+## ---- Colours ----
+## The three conditions have DL distance 0, 1 and 3, and take the colours of
+## those distances in the main text's figures
+CONDITION_COLORS <- c("Original" = DL_COLORS[["0"]],
+                      "1 swap"   = DL_COLORS[["1-2"]],
+                      "3 swaps"  = DL_COLORS[["3"]])
+
+## ---- The 243 sentences ----
+## In each study's materials file, the sentence is on the row of the trial's
+## first screen (a rating that follows another question has an empty sentence)
+materials <- bind_rows(
+  acceptability_ratings_only = read_csv(
+    "../data/en_artificial_acceptability_ratings/materials_en_artificial_acceptability_ratings.csv",
+    show_col_types = FALSE) %>%
+    filter(experiment == "exp_b"),
+  binary_error_detection_acceptability_ratings = read_csv(
+    "../data/en_artificial_binary_error_detection/materials_en_artificial_binary_error_detection.csv",
+    show_col_types = FALSE) %>%
+    filter(experiment == "exp_b_comprehension"),
+  exchange_identification_acceptability_ratings = read_csv(
+    "../data/en_artificial_exchange_identification_acceptability/materials_en_artificial_exchange_identification_acceptability.csv",
+    show_col_types = FALSE) %>%
+    filter(experiment == "annot"),
+  .id = "task"
+) %>%
+  transmute(task, item = as.integer(item), cond = condition, sentence)
+
+## Every study shows each of the 243 sentences once, and all three show the
+## same sentences
+stopifnot(
+  all(count(materials, task)$n == 27 * 9),
+  nrow(distinct(materials, item, cond, sentence)) == 27 * 9
+)
+
+sentences <- materials %>%
+  distinct(item, cond, sentence) %>%
+  mutate(
+    length_level = factor(str_extract(cond, "[^_]+$"),
+                          levels = c("short", "medium", "long")),
+    condition_label = factor(recode(str_extract(cond, "^[^_]+"),
+                                    "original" = "Original",
+                                    "swap-1" = "1 swap",
+                                    "swap-3" = "3 swaps"),
+                             levels = names(CONDITION_COLORS))
+  )
+
+## Damerau-Levenshtein distance from each version to its original, computed as
+## in data/preprocess_stimuli.R: lowercase, drop punctuation, write each
+## distinct word of the item (at that length) as one letter, and take
+## stringdist(method = "dl") between the letter strings. Length is the number
+## of space-separated words.
+sentence_letters <- sentences %>%
+  separate_rows(sentence, sep = " ") %>%
+  mutate(word = str_remove_all(str_to_lower(sentence), "[^a-z0-9]")) %>%
+  group_by(item, length_level) %>%
+  mutate(letter = c(letters, LETTERS)[match(word, unique(word))]) %>%
+  group_by(item, cond) %>%
+  summarize(letter_string = paste(letter, collapse = ""), n_words = n(),
+            .groups = "drop")
+
+## The language-model scores, from the one source of the main analysis
+## (data/slor_morcela_scores.csv: Goldfish 1000mb, log2, model-initial unigram)
+artificial_scores <- read_csv("../data/slor_morcela_scores.csv",
+                              col_types = cols(item = col_character()),
+                              show_col_types = FALSE) %>%
+  filter(language == "en_artificial", unigram_model == "model_initial") %>%
+  transmute(item = as.integer(item), cond = condition, log_p_sentence, log_p_unigram)
+
+## Information(s) in the communication account is the surprisal of the intended
+## sentence, i.e. of the original at the same length: the original and swapped
+## versions of an item at one length share it, and its short, medium and long
+## versions differ. SLOR and MORCELA instead score the sentence that was
+## actually read, so they take each condition's own log probabilities.
+original_surprisal <- artificial_scores %>%
+  filter(str_starts(cond, "original")) %>%
+  transmute(item,
+            length_level = factor(str_extract(cond, "[^_]+$"),
+                                  levels = c("short", "medium", "long")),
+            sum_surprisal = -log_p_sentence)
+
+sentences <- sentences %>%
+  left_join(sentence_letters, by = c("item", "cond")) %>%
+  group_by(item, length_level) %>%
+  mutate(original_string = letter_string[condition_label == "Original"]) %>%
+  ungroup() %>%
+  left_join(original_surprisal, by = c("item", "length_level")) %>%
+  left_join(artificial_scores, by = c("item", "cond")) %>%
+  mutate(
+    dl_distance = stringdist(letter_string, original_string, method = "dl"),
+    weighted_dl_distance = dl_distance / n_words,
+    weighted_dl_distance_surprisal = dl_distance / sum_surprisal,
+    grammatical_numeric = ifelse(dl_distance == 0, .5, -.5)
+  ) %>%
+  select(item, cond, sentence, length_level, condition_label, n_words,
+         sum_surprisal, dl_distance, weighted_dl_distance,
+         weighted_dl_distance_surprisal, grammatical_numeric,
+         log_p_sentence, log_p_unigram)
+
+## Every sentence found its scores, and every condition has the DL distance it
+## was built to have: 0, 1 and 3. (So the main analysis's restriction to DL
+## distances up to 3, which drops its shuffled condition, would remove nothing
+## here, and is not repeated.)
+stopifnot(
+  nrow(sentences) == 27 * 9,
+  !anyNA(sentences),
+  all(sentences$dl_distance ==
+        c("Original" = 0, "1 swap" = 1, "3 swaps" = 3)[as.character(sentences$condition_label)])
+)
+
+cat("DL distance by condition (number of sentences):\n")
+sentences %>% count(condition_label, dl_distance) %>% print()
+
+## The 27 original sentences of each length version: their length in words and
+## their surprisal in bits (the Information(s) of all three conditions)
+cat("Length (words) and surprisal (bits) of the original sentences, by length version:\n")
+sentences %>%
+  filter(condition_label == "Original") %>%
+  group_by(length_level) %>%
+  summarize(n_sentences = n(),
+            min_words = min(n_words), median_words = median(n_words),
+            max_words = max(n_words),
+            min_surprisal = min(sum_surprisal), median_surprisal = median(sum_surprisal),
+            max_surprisal = max(sum_surprisal)) %>%
+  print(width = Inf)
+
+## Everything defined so far is shared by 5.3, 5.5 and 5.6 and the figure. It is kept as a
+## list, which each of these parts starts from, after removing what the previous
+## part defined
+constructed_setup <- mget(setdiff(ls(), "length_controlled_setup"))
+
+
+## #############################################################################
+## 5.3  Binary error detection + acceptability ratings (constructed sentences)
+## #############################################################################
+rm(list = setdiff(ls(), c("length_controlled_setup", "constructed_setup")))
+invisible(list2env(constructed_setup, envir = globalenv()))
+
+## =============================================================================
+## SI Section 5.3: Binary error detection + acceptability ratings (constructed
+## sentences)
+##
+## en_artificial_binary_error_detection. The 243 constructed sentences (27 base
+## items x short, medium and long x original, 1 swap and 3 swaps; see
+## the shared set-up above), and every participant sees every base item once. On each
+## trial the participant first answers "Are there any errors in this sentence?"
+## (Yes/No) and then, on the next screen, rates how acceptable the sentence is
+## (1-7).
+##
+## Judged correctly: the answer to the binary error detection question matches
+## literal_response, i.e. "No" (no error) for an original and "Yes" for a
+## swapped sentence.
+##
+## The main text's analyses, with sentence surprisal as Information(s) and the
+## specifications of the main analysis's controlled English experiment, each on
+## all trials and again on the trials judged correctly only:
+##   (1) the five models (Binary, Gradient, Communication, SLOR, MORCELA) as
+##       shape-constrained GAMs on item x condition means, compared on their
+##       marginal log-likelihood;
+##   (2) the linear mixed model of acceptability on DL distance x surprisal,
+##       over trials;
+##   (3) the surprisal slope among the original (error-free) sentences;
+##   (4) the length check, in the CSV only: Communication with length in place
+##       of surprisal.
+## Restricting to the trials judged correctly selects on a response that is
+## correlated with the rating, so all trials are the baseline to read the
+## correct-trial results against.
+##
+## Mixed models have the maximal random-effects structure. As in
+## ../analysis/main_analysis.R, the linear mixed models of (2) are fit with
+## nlminb and the error-free models with bobyqa (see (2)). Singular fits are
+## kept. For every mixed model the CSVs record the optimizer, every message
+## and warning printed while fitting it (lme4's and lmerTest's) and lme4's
+## gradient and Hessian checks.
+##
+## Figures: figures/s5_binary_error_detection_acceptability_ratings_yes_responses.png
+## (proportion of "yes" answers, over all binary error detection judgments) and
+## figures/s5_binary_error_detection_acceptability_ratings_correct_trials.png
+## (the main text's human-judgment curves, on the trials judged correctly)
+## Numbers: outputs/s5_binary_error_detection_acceptability_ratings_*.csv
+## The log-likelihoods are drawn together with the other studies' by
+## the figure at the end of this script.
+## =============================================================================
+
+task_name <- "binary_error_detection_acceptability_ratings"
+
+## ---- Responses: one row per screen: the binary error detection question (exp_b_comprehension), then the rating (exp_b) ----
+responses <- read_csv("../data/en_artificial_binary_error_detection/en_artificial_binary_error_detection_data.csv",
+                      show_col_types = FALSE)
+
+cat("\n---- export integrity ----\n")
+cat("participants in the file:", n_distinct(responses$participant_id), "\n")
+responses %>% distinct(participant_id, native_language) %>% count(native_language) %>% print()
+
+## The study is of native English speakers: drop anyone who answered No (nobody
+## did here). A blank answer is kept, as in the other two studies.
+non_native <- responses %>%
+  distinct(participant_id, native_language) %>%
+  filter(native_language %in% "No") %>%
+  pull(participant_id)
+cat("excluded as non-native:", length(non_native), "participant(s)\n")
+responses <- responses %>% filter(!participant_id %in% non_native)
+
+## Participants who also took the exchange identification + acceptability
+## ratings study (section 5.5) saw the same sentences twice; they are excluded
+## from both studies. The studies of constructed sentences share one set of
+## pseudonyms (en_artificial_<n>), so the same id in both is the same person.
+took_both <- intersect(
+  responses$participant_id,
+  read_csv("../data/en_artificial_exchange_identification_acceptability/en_artificial_exchange_identification_acceptability_data.csv",
+           show_col_types = FALSE)$participant_id)
+cat("excluded for also taking the exchange identification + acceptability ratings study:",
+    length(took_both), "participant(s)\n")
+responses <- responses %>% filter(!participant_id %in% took_both)
+
+judgments <- responses %>%
+  filter(experiment == "exp_b_comprehension") %>%
+  transmute(participant_id, item = as.integer(item), cond,
+            judgment_order = presentation_order,
+            ## Judged correctly: "No" for an original, "Yes" for a swap
+            correct = response == literal_response,
+            ## Reported an error: answered "Yes"
+            reported_error = response == "Yes")
+## A "yes" is correct for every sentence except an original
+stopifnot(all(judgments$reported_error == (judgments$correct != str_detect(judgments$cond, "^original"))))
+
+ratings <- responses %>%
+  filter(experiment == "exp_b") %>%
+  transmute(participant_id, item = as.integer(item), cond,
+            rating_order = presentation_order,
+            acceptability = as.numeric(substr(response, 1, 1)))
+
+responses %>% count(participant_id, name = "rows") %>% count(rows, name = "participants") %>% print()
+cat("(54 rows = 27 sentences x 2 questions; Surveyor writes no row for a skipped question)\n")
+cat("judgments without a rating:",
+    nrow(anti_join(judgments, ratings, by = c("participant_id", "item", "cond"))),
+    "| ratings without a judgment:",
+    nrow(anti_join(ratings, judgments, by = c("participant_id", "item", "cond"))), "\n")
+
+## Condition assignment: every participant judges and rates each base item at
+## most once, in one of its 9 conditions, and those who answered all 27 binary
+## error detection questions saw each condition 3 times. The participants by
+## how many items they judged, in how many of the 9 conditions, and the fewest
+## and most items they judged in one condition:
+stopifnot(
+  !anyDuplicated(judgments[c("participant_id", "item")]),
+  !anyDuplicated(ratings[c("participant_id", "item")])
+)
+judgments %>%
+  count(participant_id, cond) %>%
+  group_by(participant_id) %>%
+  summarize(items = sum(n), conditions = n(), fewest_per_condition = min(n),
+            most_per_condition = max(n)) %>%
+  count(items, conditions, fewest_per_condition, most_per_condition,
+        name = "participants") %>%
+  print(width = Inf)
+
+## Every binary error detection judgment, rated or not, with its sentence: the
+## correctness table and figure use all of them, as section 5.5 uses all
+## exchange identification trials
+judgment_trials <- judgments %>%
+  left_join(sentences, by = c("item", "cond"))
+
+## A trial is a sentence with both its binary error detection judgment and its
+## rating: the acceptability analyses use these
+trials <- judgments %>%
+  inner_join(ratings, by = c("participant_id", "item", "cond")) %>%
+  left_join(sentences, by = c("item", "cond"))
+
+## The rating is always the screen right after its binary error detection
+## question
+stopifnot(
+  !anyNA(judgment_trials),
+  !anyNA(trials),
+  all(trials$rating_order == trials$judgment_order + 1)
+)
+cat("binary error detection judgments:", nrow(judgment_trials),
+    "| participants analysed:", n_distinct(trials$participant_id),
+    "| trials (judged and rated):", nrow(trials), "\n")
+
+cells <- trials %>% count(item, cond)
+cat("item x condition cells seen:", nrow(cells), "of", nrow(sentences),
+    "| responses per cell: median", median(cells$n),
+    "range", min(cells$n), "-", max(cells$n), "\n")
+
+## ---- Binary error detection: proportion judged correctly ----
+## Over all binary error detection judgments, rated or not (as section 5.5
+## uses all exchange identification trials), by condition and length, and over
+## all lengths
+correctness <- bind_rows(
+  judgment_trials %>%
+    group_by(condition_label, length_level = as.character(length_level)) %>%
+    summarize(n_trials = n(), proportion_correct = mean(correct),
+              proportion_reported_error = mean(reported_error), .groups = "drop"),
+  judgment_trials %>%
+    group_by(condition_label) %>%
+    summarize(n_trials = n(), proportion_correct = mean(correct),
+              proportion_reported_error = mean(reported_error), .groups = "drop") %>%
+    mutate(length_level = "all")
+) %>%
+  mutate(task = task_name, .before = 1) %>%
+  arrange(condition_label, factor(length_level, levels = c("short", "medium", "long", "all")))
+
+print(correctness, n = Inf)
+write_csv(correctness, paste0("outputs/s5_", task_name, "_correctness.csv"))
+
+## ---- The trials analysed ----
+## One long table, with every analysis below run on each subset of it: all
+## trials, and the trials judged correctly
+analysis_trials <- bind_rows(
+  "All trials" = trials,
+  "Judged correctly" = trials %>% filter(correct),
+  .id = "subset"
+)
+
+sample_sizes <- analysis_trials %>%
+  group_by(subset) %>%
+  summarize(n_participants = n_distinct(participant_id), n_trials = n())
+print(sample_sizes)
+
+cat("\n---- mean rating by condition and length ----\n")
+analysis_trials %>%
+  group_by(subset, condition_label, length_level) %>%
+  summarize(mean_rating = round(mean(acceptability), 2), .groups = "drop") %>%
+  pivot_wider(names_from = length_level, values_from = mean_rating) %>%
+  print()
+
+## ---- (1) The five models on item x condition means ----
+## As in the main analysis, the models are fit to the mean rating of each
+## sentence (one base item at one length in one version) over the trials
+## analysed. SLOR is computed as in the main analysis.
+item_means <- analysis_trials %>%
+  group_by(subset, item, cond, length_level, condition_label, n_words,
+           sum_surprisal, dl_distance, weighted_dl_distance,
+           weighted_dl_distance_surprisal, grammatical_numeric,
+           log_p_sentence, log_p_unigram) %>%
+  summarize(response_num = mean(acceptability), .groups = "drop") %>%
+  mutate(
+    item = as.factor(item),
+    slor = (log_p_sentence - log_p_unigram) / n_words,
+    morcela = NA_real_
+  )
+
+## MORCELA's two weights are estimated on these same means, separately for each
+## subset, by the main analysis's recipe
+morcela_weights_by_subset <- tibble()
+for (subset_iter in unique(item_means$subset)) {
+  in_subset <- item_means$subset == subset_iter
+  weights <- morcela_weights(item_means[in_subset, ])
+  item_means$morcela[in_subset] <- morcela_score(item_means[in_subset, ], weights)
+  morcela_weights_by_subset <- bind_rows(
+    morcela_weights_by_subset,
+    tibble(task = task_name, subset = subset_iter,
+           beta = weights$beta, gamma = weights$gamma)
+  )
+}
+print(morcela_weights_by_subset)
+
+## The models, with the specifications of the main analysis's controlled
+## English branch: the base item takes a random intercept and a random slope
+## for every predictor.
+##   - Binary: grammatical vs. ungrammatical
+##   - Gradient: a decreasing smooth of the number of errors (DL distance)
+##   - Communication: a decreasing smooth of the errors per bit of information
+##     (DL distance / surprisal of the intended sentence) plus a decreasing
+##     smooth of that surprisal
+##   - SLOR and MORCELA: an increasing smooth of the score
+## The last model is the length check: Communication with length (in words) as
+## the information measure, with the random effects of SI section 3's
+## controlled English fit (section3_length.R).
+models_by_subset <- list()
+for (subset_iter in unique(item_means$subset)) {
+  print(paste0("Fitting models for ", subset_iter))
+
+  item_means_subset <- item_means %>% filter(subset == subset_iter)
+
+  grammatical <- scam(
+    response_num ~ grammatical_numeric +
+      s(item, bs="re") + s(item, grammatical_numeric, bs="re"),
+    data=item_means_subset
+  )
+
+  distance <- scam(
+    response_num ~ s(dl_distance, bs="mpd") +
+      s(item, bs="re") + s(item, dl_distance, bs="re"),
+    data=item_means_subset
+  )
+
+  weighted_distance <- scam(
+    response_num ~ s(weighted_dl_distance_surprisal, bs="mpd") + s(sum_surprisal, bs="mpd") +
+      s(item, bs="re") + s(item, weighted_dl_distance_surprisal, bs="re") +
+      s(item, sum_surprisal, bs="re"),
+    data=item_means_subset
+  )
+
+  slor <- scam(
+    response_num ~ s(slor, bs="mpi") +
+      s(item, bs="re") + s(item, slor, bs="re"),
+    data=item_means_subset
+  )
+
+  morcela <- scam(
+    response_num ~ s(morcela, bs="mpi") +
+      s(item, bs="re") + s(item, morcela, bs="re"),
+    data=item_means_subset
+  )
+
+  weighted_distance_length <- scam(
+    response_num ~ s(weighted_dl_distance, bs="mpd") + s(n_words, bs="mpd") +
+      s(item, bs="re") + s(item, weighted_dl_distance, bs="re") +
+      s(item, n_words, bs="re"),
+    data=item_means_subset
+  )
+
+  models_by_subset[[subset_iter]] <- list(
+    grammatical = grammatical,
+    distance = distance,
+    weighted_distance = weighted_distance,
+    slor = slor,
+    morcela = morcela,
+    weighted_distance_length = weighted_distance_length
+  )
+}
+
+## scam's inner fitting loop converged (one column per subset); the
+## smoothing-parameter search is checked below
+print(sapply(models_by_subset, sapply, `[[`, "conv"))
+
+## Marginal log-likelihoods, with the random effects integrated out, as in the
+## main analysis. `converged` is scam's inner fitting loop ($conv), which is
+## TRUE even when scam's search for the smoothing parameters stopped short;
+## bfgs_convergence is how that search ended ("Full convergence" when the
+## gradient of its smoothness score, GCV/UBRE, became small enough).
+model_fits <- tibble()
+for (subset_iter in names(models_by_subset)) {
+  model_fits <- bind_rows(model_fits, tibble(
+    subset = subset_iter,
+    fit = names(models_by_subset[[subset_iter]]),
+    log_likelihood = vapply(models_by_subset[[subset_iter]], marginal_logLik, numeric(1)),
+    converged = sapply(models_by_subset[[subset_iter]], `[[`, "conv"),
+    bfgs_convergence = sapply(lapply(models_by_subset[[subset_iter]], `[[`, "bfgs.info"), `[[`, "conv"),
+    optimizer = "bfgs"
+  ))
+}
+
+model_fits %>% count(bfgs_convergence) %>% print()
+
+## A fit whose search did not reach full convergence (it reached its 200-step
+## limit, or its last step found no lower score) is refit with scam's two other
+## optimizers, nlm and optim, as ../analysis/main_analysis.R checks its fits.
+## The fit reported is the one with the lowest smoothness score among the
+## original and the refits whose search converged; `optimizer` records which
+## (bfgs is scam's default). nlm's two messages of success end in "probably
+## solution"; optim's is "Successful completion".
+for (row_index in which(model_fits$bfgs_convergence != "Full convergence")) {
+  m <- models_by_subset[[model_fits$subset[row_index]]][[model_fits$fit[row_index]]]
+  refit_fits <- list(
+    bfgs = m,
+    nlm = scam(m$formula, data = m$model, optimizer = "nlm"),
+    optim = scam(m$formula, data = m$model, optimizer = "optim")
+  )
+  refits <- tibble(
+    subset = model_fits$subset[row_index],
+    fit = model_fits$fit[row_index],
+    optimizer = names(refit_fits),
+    search_convergence = c(m$bfgs.info$conv, refit_fits$nlm$nlm.info$conv,
+                           refit_fits$optim$optim.info$conv),
+    smoothness_score = sapply(refit_fits, `[[`, "gcv.ubre"),
+    log_likelihood = vapply(refit_fits, marginal_logLik, numeric(1))
+  )
+  print(as.data.frame(refits), digits = 7)
+
+  kept <- refits %>%
+    filter(optimizer == "bfgs" |
+             str_detect(search_convergence, "probably solution|Successful completion")) %>%
+    slice_min(smoothness_score, n = 1, with_ties = FALSE)
+  print(paste0("Kept: ", kept$optimizer, "; marginal log-likelihood change ",
+               round(kept$log_likelihood - model_fits$log_likelihood[row_index], 3)))
+
+  model_fits$optimizer[row_index] <- kept$optimizer
+  model_fits$log_likelihood[row_index] <- kept$log_likelihood
+  model_fits$converged[row_index] <- refit_fits[[kept$optimizer]]$conv
+}
+
+## The comparison with surprisal as the information measure is the five models.
+## The length check puts Communication's length fit in place of its surprisal
+## fit; the other four models have no information term, so they are the same
+## fits in both.
+likelihoods <- bind_rows(
+  Surprisal = model_fits %>% filter(fit != "weighted_distance_length"),
+  Length = model_fits %>%
+    filter(fit != "weighted_distance") %>%
+    mutate(fit = recode(fit, weighted_distance_length = "weighted_distance")),
+  .id = "information"
+) %>%
+  mutate(
+    task = task_name,
+    model = case_when(
+      fit == "grammatical" ~ "Binary",
+      fit == "distance" ~ "Gradient",
+      fit == "weighted_distance" ~ "Communication",
+      fit == "slor" ~ "SLOR",
+      fit == "morcela" ~ "MORCELA"
+    ) %>%
+      factor(levels = MODEL_LEVELS)
+  ) %>%
+  group_by(subset, information) %>%
+  mutate(
+    max_likelihood = max(log_likelihood),
+    likelihood_diff = log_likelihood - max_likelihood
+  ) %>%
+  ungroup() %>%
+  left_join(sample_sizes, by = "subset") %>%
+  left_join(count(item_means, subset, name = "n_cells"), by = "subset") %>%
+  arrange(subset, desc(information), model) %>%
+  select(task, subset, information, model, log_likelihood, max_likelihood,
+         likelihood_diff, converged, bfgs_convergence, optimizer,
+         n_participants, n_trials, n_cells)
+
+likelihoods %>%
+  select(subset, information, model, log_likelihood, likelihood_diff, converged,
+         optimizer) %>%
+  mutate(log_likelihood = round(log_likelihood, 1),
+         likelihood_diff = round(likelihood_diff, 1)) %>%
+  print(n = Inf)
+
+## ---- (2) The linear mixed model of the main text ----
+## Acceptability on DL distance x surprisal over trials, with the random effects
+## of the main analysis's controlled English fit, which are the maximal ones:
+## by-participant and by-item (base item) slopes for both predictors and their
+## interaction. Both predictors are z-scored within the trials analysed, as in
+## the main analysis, and the p-values are lmerTest's (Satterthwaite).
+##
+## Convergence. Each fit runs inside capture.output(type = "message"), which
+## records every message and warning printed while the model is fit (with
+## warn = 1, set above, warnings print as they happen): lme4's messages, and
+## lmerTest's warning when the Hessian of the variance parameters has a
+## negative eigenvalue. They go to the convergence column of the CSV. lme4
+## skips its gradient and Hessian checks on singular fits, which all of these
+## are, so those two checks are computed by hand below.
+lmer_fits <- list()
+lmer_messages <- list()
+
+## Both subsets: nlminb (nlminbwrap). With this maximal structure bobyqa stops
+## short of the optimum on all trials: lmerTest warns "Model failed to converge
+## with 1 negative eigenvalue: -1.4e+02", and lme4's own Hessian has the same
+## negative eigenvalue. In lme4's allFit(), nlminbwrap and NLopt's BOBYQA reach
+## the same, slightly better optimum (REML criterion 9925.716, against bobyqa's
+## 9926.004), with fixed effects identical to 3 decimals, and the nlminbwrap fit
+## passes every check. Its fixed effects differ from bobyqa's by at most
+## 0.00131 (the surprisal slope). The random effects are the same maximal ones.
+for (subset_iter in unique(analysis_trials$subset)) {
+  print(paste0("Fitting the linear mixed model for ", subset_iter))
+  lmer_messages[[subset_iter]] <- capture.output(
+    lmer_fits[[subset_iter]] <- lmer(
+      acceptability ~ dl_distance * sum_surprisal +
+        (dl_distance * sum_surprisal|participant_id) +
+        (dl_distance * sum_surprisal|item),
+      data=analysis_trials %>%
+        filter(subset == subset_iter) %>%
+        mutate(
+          item = as.factor(item),
+          sum_surprisal = scale(sum_surprisal)[,1],
+          dl_distance = scale(dl_distance)[,1]
+        ),
+      control = lmerControl(
+        optimizer ="nlminbwrap",
+        optCtrl = list(eval.max = 1e5, iter.max = 1e5)
+      )
+    ),
+    type = "message"
+  )
+}
+
+print(lapply(lmer_fits, summary))
+
+## Save the fixed effects, with the optimizer and its return code (0 = OK),
+## whether the fit is singular, the messages printed while fitting ("none" if
+## there were none), and lme4's gradient and Hessian checks, computed as lme4's
+## checkConv() does from the gradient and Hessian that lme4 stores at the
+## optimum (fit@optinfo$derivs):
+##   - max_gradient: the largest absolute gradient, scaled by the Hessian; lme4
+##     warns above 0.002. NA when the Hessian is not positive definite, where
+##     lme4 says "unable to evaluate scaled gradient".
+##   - negative_hessian_eigenvalues: the Hessian's eigenvalues below -1e-6;
+##     lme4 warns of a degenerate Hessian when there are any.
+lmm_dl_by_surprisal <- tibble()
+for (subset_iter in names(lmer_fits)) {
+  coefficients <- summary(lmer_fits[[subset_iter]])$coefficients
+  derivs <- lmer_fits[[subset_iter]]@optinfo$derivs
+  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
+  lmm_dl_by_surprisal <- bind_rows(lmm_dl_by_surprisal, tibble(
+    task = task_name,
+    subset = subset_iter,
+    term = rownames(coefficients),
+    estimate = coefficients[, "Estimate"],
+    se = coefficients[, "Std. Error"],
+    df = coefficients[, "df"],
+    t = coefficients[, "t value"],
+    p = coefficients[, "Pr(>|t|)"],
+    singular = isSingular(lmer_fits[[subset_iter]]),
+    optimizer = lmer_fits[[subset_iter]]@optinfo$optimizer,
+    optimizer_code = lmer_fits[[subset_iter]]@optinfo$conv$opt,
+    convergence = ifelse(length(lmer_messages[[subset_iter]]) > 0,
+                         paste(lmer_messages[[subset_iter]], collapse = "; "), "none"),
+    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
+                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
+    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
+                                             only.values = TRUE)$values < -1e-6)
+  ))
+}
+lmm_dl_by_surprisal <- lmm_dl_by_surprisal %>%
+  left_join(sample_sizes, by = "subset")
+
+lmm_dl_by_surprisal %>%
+  select(subset, term, estimate, se, t, p, singular, optimizer, optimizer_code,
+         convergence, max_gradient, negative_hessian_eigenvalues) %>%
+  print(n = Inf, width = Inf)
+
+## ---- (3) The surprisal slope among the error-free sentences ----
+## The main analysis's controlled English fit: the original sentences only,
+## surprisal z-scored within them, and by-participant and by-item surprisal
+## slopes (the maximal structure). Convergence is recorded as in (2).
+error_free_fits <- list()
+error_free_messages <- list()
+for (subset_iter in unique(analysis_trials$subset)) {
+  print(paste0("Fitting the error-free slope for ", subset_iter))
+  error_free_messages[[subset_iter]] <- capture.output(
+    error_free_fits[[subset_iter]] <- lmer(
+      acceptability ~ sum_surprisal +
+        (sum_surprisal | participant_id) +
+        (sum_surprisal | item),
+      data=analysis_trials %>%
+        filter(subset == subset_iter, dl_distance == 0) %>%
+        mutate(
+          item = as.factor(item),
+          sum_surprisal = scale(sum_surprisal)[,1]
+        ),
+      control = lmerControl(
+        optimizer ="bobyqa",
+        optCtrl = list(maxfun = 1e5)
+      )
+    ),
+    type = "message"
+  )
+}
+
+print(lapply(error_free_fits, summary))
+
+## beta is per SD of surprisal; sd_surprisal_bits (the SD among the error-free
+## trials analysed) converts it to per bit
+error_free_sizes <- analysis_trials %>%
+  filter(dl_distance == 0) %>%
+  group_by(subset) %>%
+  summarize(sd_surprisal_bits = sd(sum_surprisal),
+            n_participants = n_distinct(participant_id),
+            n_trials = n())
+
+## The convergence columns are those of (2)
+error_free_surprisal_slopes <- tibble()
+for (subset_iter in names(error_free_fits)) {
+  coefficients <- summary(error_free_fits[[subset_iter]])$coefficients
+  derivs <- error_free_fits[[subset_iter]]@optinfo$derivs
+  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
+  error_free_surprisal_slopes <- bind_rows(error_free_surprisal_slopes, tibble(
+    task = task_name,
+    subset = subset_iter,
+    beta = coefficients["sum_surprisal", "Estimate"],
+    se = coefficients["sum_surprisal", "Std. Error"],
+    df = coefficients["sum_surprisal", "df"],
+    t = coefficients["sum_surprisal", "t value"],
+    p = coefficients["sum_surprisal", "Pr(>|t|)"],
+    singular = isSingular(error_free_fits[[subset_iter]]),
+    optimizer = error_free_fits[[subset_iter]]@optinfo$optimizer,
+    optimizer_code = error_free_fits[[subset_iter]]@optinfo$conv$opt,
+    convergence = ifelse(length(error_free_messages[[subset_iter]]) > 0,
+                         paste(error_free_messages[[subset_iter]], collapse = "; "), "none"),
+    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
+                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
+    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
+                                             only.values = TRUE)$values < -1e-6)
+  ))
+}
+error_free_surprisal_slopes <- error_free_surprisal_slopes %>%
+  left_join(error_free_sizes, by = "subset")
+
+error_free_surprisal_slopes %>%
+  select(subset, beta, se, t, p, sd_surprisal_bits, singular, optimizer,
+         optimizer_code, convergence, max_gradient, negative_hessian_eigenvalues) %>%
+  print(width = Inf)
+
+## ---- Save the tables ----
+write_csv(likelihoods, paste0("outputs/s5_", task_name, "_likelihoods.csv"))
+write_csv(lmm_dl_by_surprisal, paste0("outputs/s5_", task_name, "_lmm_dl_by_surprisal.csv"))
+write_csv(error_free_surprisal_slopes,
+          paste0("outputs/s5_", task_name, "_error_free_surprisal_slopes.csv"))
+write_csv(morcela_weights_by_subset, paste0("outputs/s5_", task_name, "_morcela_weights.csv"))
+
+
+## ---- Figure: "yes" responses in binary error detection ----
+## Over all binary error detection judgments, rated or not, like the
+## correctness table. The y axis is the proportion of "yes" answers to "Are
+## there any errors in this sentence?": false alarms for the originals, and
+## detected errors for the swapped sentences. Points are sentences (one item at one length in one condition). The sentences of one item at one length share
+## their x (the surprisal of the intended sentence), so the points are
+## jittered sideways, by up to 2 bits, and never up or down, so that no point
+## is drawn outside 0-100%. Lines are logistic regressions of the trial-level
+## outcome on surprisal, one per condition; their 95% confidence bands are
+## computed on the logit scale, so they stay within 0-100%. They ignore that
+## trials are grouped by participant and item. The legend lists the conditions
+## from top to bottom in the order of the curves, and calls the swaps
+## "exchanges", as the text does.
+p_yes_responses <- ggplot(mapping = aes(x = sum_surprisal, color = condition_label,
+                                        fill = condition_label)) +
+  geom_point(data = judgment_trials %>%
+               group_by(condition_label, item, length_level, sum_surprisal) %>%
+               summarize(value = mean(reported_error), .groups = "drop"),
+             aes(y = value), alpha = 0.4,
+             position = position_jitter(width = 2, height = 0, seed = 2026)) +
+  geom_smooth(data = judgment_trials, aes(y = as.integer(reported_error)),
+              method = "glm", method.args = list(family = binomial), formula = y ~ x) +
+  scale_color_manual(name = "Condition", values = CONDITION_COLORS,
+                     labels = c("Original" = "Original", "1 swap" = "1 exchange",
+                                "3 swaps" = "3 exchanges"),
+                     aesthetics = c("colour", "fill"),
+                     guide = guide_legend(reverse = TRUE)) +
+  scale_x_continuous(name = "Sentence surprisal (bits)") +
+  scale_y_continuous(name = "Proportion of \"yes\" responses\n(reported an error)",
+                     labels = scales::percent, breaks = seq(0, 1, 0.25)) +
+  coord_cartesian(ylim = c(0, 1))
+
+if (interactive()) print(p_yes_responses)
+
+ggsave(paste0("figures/s5_", task_name, "_yes_responses.png"),
+       p_yes_responses, width = 8, height = 5.5)
+
+
+## ---- Figure: acceptability on the trials judged correctly ----
+## The human-judgment curves of the main text's qualitative-predictions figure,
+## with its plotting code (p_baseline and p_gam in analysis/main_analysis.R),
+## for the trials judged correctly. Points are sentence means (one item at one
+## length in one condition); lines are GAM smooths of those means over
+## surprisal, one per DL distance, with 95% confidence bands. Like the main
+## figure, it is drawn at its print size, one PNAS column (8.7 cm) wide, in the
+## main figure's 8-pt print theme (theme_print_8pt there). Where it differs
+## from the main code: it has no "Human Judgments" title (there are no model
+## columns to tell it from) and shows its own legend, at the bottom like the
+## main figure's; the legend is centred on the whole plot, as the main figure's
+## collected legend is, so that it fits at this width; and it leaves out "4+"
+## and labels the "1-2" bucket "1", since these sentences have a DL distance of
+## 0, 1 or 3 only.
+plot_data_by_item <- analysis_trials %>%
+  filter(subset == "Judged correctly") %>%
+  group_by(subset, item, length_level, condition_label, sum_surprisal, dl_distance) %>%
+  summarize(response = mean(acceptability), .groups = "drop") %>%
+  mutate(dl_distance_bucket = bucket_dl(dl_distance))
+
+p_acceptability <- ggplot(
+  plot_data_by_item,
+  aes(x = sum_surprisal, y = response, color = dl_distance_bucket)
+) +
+  geom_point(alpha = 0.5, size = 1.3, stroke = 0) +
+  geom_smooth(
+    method  = "gam",
+    formula = y ~ s(x, bs = "tp"),
+    se = TRUE,
+    linewidth = 0.5,
+    show.legend = FALSE
+  ) +
+  labs(x = "Sentence surprisal (bits)") +
+  theme_bw(base_size = 8) +
+  theme(panel.grid = element_blank(),
+        strip.background = element_blank(),
+        legend.key = element_blank(),
+        panel.border = element_blank(),
+        axis.line = element_line(linewidth = 0.3),
+        axis.ticks = element_line(linewidth = 0.3),
+        strip.text = element_text(face = "bold"),
+        plot.title = element_text(hjust = 0.5)) +
+  theme(
+    legend.position = "bottom",
+    legend.location = "plot",
+    legend.margin = margin(0, 0, 0, 0),
+    legend.box.spacing = unit(2, "pt"),
+    panel.spacing = unit(4, "pt")
+  ) +
+  scale_y_continuous(
+    limits = YLIM,
+    breaks = seq(1, 7, 2),
+    labels = seq(1, 7, 2),
+    name = "Acceptability Ratings (1-7 scale)"
+  ) +
+  scale_color_manual(
+    name   = "Damerau-Levenshtein Distance",
+    values = DL_COLORS,
+    breaks = c("0", "1-2", "3"),
+    labels = c("0" = "0", "1-2" = "1", "3" = "3"),
+    limits = DL_BUCKET_LEVELS,
+    drop   = FALSE,
+    guide  = guide_legend(
+      override.aes = list(alpha = 1, linewidth = 0, size = 1.6)
+    )
+  )
+
+if (interactive()) print(p_acceptability)
+
+ggsave(paste0("figures/s5_", task_name, "_correct_trials.png"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+
+
+print("Done.")
+
+
+## #############################################################################
+## 5.4  Acceptability ratings with the errors highlighted (length-controlled
+##      sentences)
+## #############################################################################
+rm(list = setdiff(ls(), c("length_controlled_setup", "constructed_setup")))
+invisible(list2env(length_controlled_setup, envir = globalenv()))
+
+## =============================================================================
+## SI Section 5.4: Acceptability ratings with the errors highlighted
 ## (length-controlled sentences)
 ##
 ## en_highlighted_errors. The 648 sentences of the main text's English
@@ -2421,1406 +3270,13 @@ print("Done.")
 
 
 ## #############################################################################
-## Shared set-up of 5.4-5.6 (the constructed sentences)
+## 5.5  Exchange identification + acceptability ratings (constructed sentences)
 ## #############################################################################
-## Start from a clean slate, as the stand-alone scripts did
-rm(list = setdiff(ls(), "get_script_dir"))
+rm(list = setdiff(ls(), c("length_controlled_setup", "constructed_setup")))
+invisible(list2env(constructed_setup, envir = globalenv()))
 
 ## =============================================================================
-## SI Section 5: set-up shared by the three studies of constructed sentences
-##
-## Used by parts 5.4, 5.5 and 5.6 and the figure below. It
-##   - sources setup.R, for the libraries, the plotting theme, the main
-##     analysis's marginal_logLik(), morcela_weights() and morcela_score(), the
-##     five models' colours, shapes and legend labels, and the main text's
-##     DL-distance colours and buckets (DL_COLORS, DL_BUCKET_LEVELS,
-##     bucket_dl(), YLIM) for the acceptability figures (setup.R also reads the
-##     main experiments' data, which parts 5.4-5.6 do not use);
-##   - sets the colours of the three conditions, for the correctness figures;
-##   - builds the table of the 243 sentences that all three studies show.
-##
-## The sentences: 27 constructed (artificial) base items, each written in a
-## short, medium and long version, and each version shown original, with 1 swap
-## or with 3 swaps. That makes 9 conditions and 243 sentences, and every
-## participant sees every base item once, in one of the 9 conditions. As in the
-## controlled English experiment of the main text, every item comes in length
-## versions of one base item, so the analyses group by the base item, with that
-## experiment's by-item random effects. Surprisal then varies within item, which
-## is what makes the by-item surprisal slopes identifiable.
-## =============================================================================
-
-## Libraries, plotting theme, helper functions, and the models' colours, shapes
-## and labels
-source("setup.R")
-library(stringdist)
-
-## ---- Colours ----
-## The three conditions have DL distance 0, 1 and 3, and take the colours of
-## those distances in the main text's figures
-CONDITION_COLORS <- c("Original" = DL_COLORS[["0"]],
-                      "1 swap"   = DL_COLORS[["1-2"]],
-                      "3 swaps"  = DL_COLORS[["3"]])
-
-## ---- The 243 sentences ----
-## In each study's materials file, the sentence is on the row of the trial's
-## first screen (a rating that follows another question has an empty sentence)
-materials <- bind_rows(
-  acceptability_ratings_only = read_csv(
-    "../data/en_artificial_acceptability_ratings/materials_en_artificial_acceptability_ratings.csv",
-    show_col_types = FALSE) %>%
-    filter(experiment == "exp_b"),
-  binary_error_detection_acceptability_ratings = read_csv(
-    "../data/en_artificial_binary_error_detection/materials_en_artificial_binary_error_detection.csv",
-    show_col_types = FALSE) %>%
-    filter(experiment == "exp_b_comprehension"),
-  exchange_identification_acceptability_ratings = read_csv(
-    "../data/en_artificial_exchange_identification_acceptability/materials_en_artificial_exchange_identification_acceptability.csv",
-    show_col_types = FALSE) %>%
-    filter(experiment == "annot"),
-  .id = "task"
-) %>%
-  transmute(task, item = as.integer(item), cond = condition, sentence)
-
-## Every study shows each of the 243 sentences once, and all three show the
-## same sentences
-stopifnot(
-  all(count(materials, task)$n == 27 * 9),
-  nrow(distinct(materials, item, cond, sentence)) == 27 * 9
-)
-
-sentences <- materials %>%
-  distinct(item, cond, sentence) %>%
-  mutate(
-    length_level = factor(str_extract(cond, "[^_]+$"),
-                          levels = c("short", "medium", "long")),
-    condition_label = factor(recode(str_extract(cond, "^[^_]+"),
-                                    "original" = "Original",
-                                    "swap-1" = "1 swap",
-                                    "swap-3" = "3 swaps"),
-                             levels = names(CONDITION_COLORS))
-  )
-
-## Damerau-Levenshtein distance from each version to its original, computed as
-## in data/preprocess_stimuli.R: lowercase, drop punctuation, write each
-## distinct word of the item (at that length) as one letter, and take
-## stringdist(method = "dl") between the letter strings. Length is the number
-## of space-separated words.
-sentence_letters <- sentences %>%
-  separate_rows(sentence, sep = " ") %>%
-  mutate(word = str_remove_all(str_to_lower(sentence), "[^a-z0-9]")) %>%
-  group_by(item, length_level) %>%
-  mutate(letter = c(letters, LETTERS)[match(word, unique(word))]) %>%
-  group_by(item, cond) %>%
-  summarize(letter_string = paste(letter, collapse = ""), n_words = n(),
-            .groups = "drop")
-
-## The language-model scores, from the one source of the main analysis
-## (data/slor_morcela_scores.csv: Goldfish 1000mb, log2, model-initial unigram)
-artificial_scores <- read_csv("../data/slor_morcela_scores.csv",
-                              col_types = cols(item = col_character()),
-                              show_col_types = FALSE) %>%
-  filter(language == "en_artificial", unigram_model == "model_initial") %>%
-  transmute(item = as.integer(item), cond = condition, log_p_sentence, log_p_unigram)
-
-## Information(s) in the communication account is the surprisal of the intended
-## sentence, i.e. of the original at the same length: the original and swapped
-## versions of an item at one length share it, and its short, medium and long
-## versions differ. SLOR and MORCELA instead score the sentence that was
-## actually read, so they take each condition's own log probabilities.
-original_surprisal <- artificial_scores %>%
-  filter(str_starts(cond, "original")) %>%
-  transmute(item,
-            length_level = factor(str_extract(cond, "[^_]+$"),
-                                  levels = c("short", "medium", "long")),
-            sum_surprisal = -log_p_sentence)
-
-sentences <- sentences %>%
-  left_join(sentence_letters, by = c("item", "cond")) %>%
-  group_by(item, length_level) %>%
-  mutate(original_string = letter_string[condition_label == "Original"]) %>%
-  ungroup() %>%
-  left_join(original_surprisal, by = c("item", "length_level")) %>%
-  left_join(artificial_scores, by = c("item", "cond")) %>%
-  mutate(
-    dl_distance = stringdist(letter_string, original_string, method = "dl"),
-    weighted_dl_distance = dl_distance / n_words,
-    weighted_dl_distance_surprisal = dl_distance / sum_surprisal,
-    grammatical_numeric = ifelse(dl_distance == 0, .5, -.5)
-  ) %>%
-  select(item, cond, sentence, length_level, condition_label, n_words,
-         sum_surprisal, dl_distance, weighted_dl_distance,
-         weighted_dl_distance_surprisal, grammatical_numeric,
-         log_p_sentence, log_p_unigram)
-
-## Every sentence found its scores, and every condition has the DL distance it
-## was built to have: 0, 1 and 3. (So the main analysis's restriction to DL
-## distances up to 3, which drops its shuffled condition, would remove nothing
-## here, and is not repeated.)
-stopifnot(
-  nrow(sentences) == 27 * 9,
-  !anyNA(sentences),
-  all(sentences$dl_distance ==
-        c("Original" = 0, "1 swap" = 1, "3 swaps" = 3)[as.character(sentences$condition_label)])
-)
-
-cat("DL distance by condition (number of sentences):\n")
-sentences %>% count(condition_label, dl_distance) %>% print()
-
-## The 27 original sentences of each length version: their length in words and
-## their surprisal in bits (the Information(s) of all three conditions)
-cat("Length (words) and surprisal (bits) of the original sentences, by length version:\n")
-sentences %>%
-  filter(condition_label == "Original") %>%
-  group_by(length_level) %>%
-  summarize(n_sentences = n(),
-            min_words = min(n_words), median_words = median(n_words),
-            max_words = max(n_words),
-            min_surprisal = min(sum_surprisal), median_surprisal = median(sum_surprisal),
-            max_surprisal = max(sum_surprisal)) %>%
-  print(width = Inf)
-
-## Everything defined so far is shared by 5.4-5.6 and the figure; each part
-## below starts by removing what the previous part defined
-shared_objects <- c(ls(), "shared_objects")
-
-
-## #############################################################################
-## 5.4  Acceptability ratings only (constructed sentences)
-## #############################################################################
-rm(list = setdiff(ls(), shared_objects))
-
-## =============================================================================
-## SI Section 5.4: Acceptability ratings only (constructed sentences)
-##
-## en_artificial_acceptability_ratings. The 243 constructed sentences (27 base
-## items x short, medium and long x original, 1 swap and 3 swaps; see
-## the shared set-up above), and every participant sees every base item once.
-## Participants only rate each sentence (1-7), with the prompt and scale of the
-## main experiments.
-##
-## The main text's analyses, with sentence surprisal as Information(s) and the
-## specifications of the main analysis's controlled English experiment:
-##   (1) the five models (Binary, Gradient, Communication, SLOR, MORCELA) as
-##       shape-constrained GAMs on item x condition means, compared on their
-##       marginal log-likelihood;
-##   (2) the linear mixed model of acceptability on DL distance x surprisal,
-##       over trials;
-##   (3) the surprisal slope among the original (error-free) sentences;
-##   (4) the length check, in the CSV only: Communication with length in place
-##       of surprisal.
-## There is no second task in this study, so no trials can be singled out as
-## correct: every analysis uses all trials.
-##
-## Mixed models have the maximal random-effects structure and are fit with
-## bobyqa; singular fits are kept. ../analysis/main_analysis.R and sections
-## 5.5-5.6 fit the linear mixed model of (2) with nlminb, but here
-## nlminb stops short (see (2)). For every mixed model the CSVs record the
-## optimizer, every message and warning printed while fitting it (lme4's and
-## lmerTest's) and lme4's gradient and Hessian checks; see (2).
-##
-## Figure: figures/s5_acceptability_ratings_only_all_trials.png, the main
-## text's human-judgment curves for this study
-## Numbers: outputs/s5_acceptability_ratings_only_*.csv
-## The log-likelihoods are drawn together with the other studies' by
-## the figure at the end of this script.
-## =============================================================================
-
-task_name <- "acceptability_ratings_only"
-
-## ---- Responses ----
-responses <- read_csv("../data/en_artificial_acceptability_ratings/en_artificial_acceptability_ratings_data.csv",
-                      show_col_types = FALSE)
-
-cat("\n---- export integrity ----\n")
-cat("participants in the file:", n_distinct(responses$participant_id), "\n")
-responses %>% count(participant_id, name = "trials") %>% count(trials, name = "participants") %>% print()
-cat("(27 trials = complete; Surveyor writes no row for a skipped question)\n")
-responses %>% distinct(participant_id, native_language) %>% count(native_language) %>% print()
-
-## The study is of native English speakers: drop anyone who answered No.
-## A blank answer is kept, as in the other two studies.
-non_native <- responses %>%
-  distinct(participant_id, native_language) %>%
-  filter(native_language %in% "No") %>%
-  pull(participant_id)
-cat("excluded as non-native:", length(non_native), "participant(s)\n")
-
-trials <- responses %>%
-  filter(!participant_id %in% non_native, experiment == "exp_b") %>%
-  transmute(participant_id, item = as.integer(item), cond,
-            acceptability = as.numeric(substr(response, 1, 1))) %>%
-  left_join(sentences, by = c("item", "cond"))
-
-stopifnot(!anyNA(trials))
-
-## Condition assignment: every participant rates each base item at most once,
-## in one of its 9 conditions, and those who rated all 27 saw each condition 3
-## times. The participants by how many items they rated, in how many of the 9
-## conditions, and the fewest and most items they rated in one condition:
-stopifnot(!anyDuplicated(trials[c("participant_id", "item")]))
-trials %>%
-  count(participant_id, cond) %>%
-  group_by(participant_id) %>%
-  summarize(items = sum(n), conditions = n(), fewest_per_condition = min(n),
-            most_per_condition = max(n)) %>%
-  count(items, conditions, fewest_per_condition, most_per_condition,
-        name = "participants") %>%
-  print(width = Inf)
-
-cat("participants analysed:", n_distinct(trials$participant_id), "| trials:", nrow(trials), "\n")
-
-cells <- trials %>% count(item, cond)
-cat("item x condition cells seen:", nrow(cells), "of", nrow(sentences),
-    "| ratings per cell: median", median(cells$n),
-    "range", min(cells$n), "-", max(cells$n), "\n")
-
-cat("\n---- mean rating by condition and length ----\n")
-trials %>%
-  group_by(condition_label, length_level) %>%
-  summarize(mean_rating = round(mean(acceptability), 2), .groups = "drop") %>%
-  pivot_wider(names_from = length_level, values_from = mean_rating) %>%
-  print()
-
-## ---- The trials analysed ----
-## One long table, with every analysis below run on each subset of it. This
-## study has one subset: all trials.
-analysis_trials <- bind_rows("All trials" = trials, .id = "subset")
-
-sample_sizes <- analysis_trials %>%
-  group_by(subset) %>%
-  summarize(n_participants = n_distinct(participant_id), n_trials = n())
-print(sample_sizes)
-
-## ---- (1) The five models on item x condition means ----
-## As in the main analysis, the models are fit to the mean rating of each
-## sentence (one base item at one length in one version) over the trials
-## analysed. SLOR is computed as in the main analysis.
-item_means <- analysis_trials %>%
-  group_by(subset, item, cond, length_level, condition_label, n_words,
-           sum_surprisal, dl_distance, weighted_dl_distance,
-           weighted_dl_distance_surprisal, grammatical_numeric,
-           log_p_sentence, log_p_unigram) %>%
-  summarize(response_num = mean(acceptability), .groups = "drop") %>%
-  mutate(
-    item = as.factor(item),
-    slor = (log_p_sentence - log_p_unigram) / n_words,
-    morcela = NA_real_
-  )
-
-## MORCELA's two weights are estimated on these same means, separately for each
-## subset, by the main analysis's recipe
-morcela_weights_by_subset <- tibble()
-for (subset_iter in unique(item_means$subset)) {
-  in_subset <- item_means$subset == subset_iter
-  weights <- morcela_weights(item_means[in_subset, ])
-  item_means$morcela[in_subset] <- morcela_score(item_means[in_subset, ], weights)
-  morcela_weights_by_subset <- bind_rows(
-    morcela_weights_by_subset,
-    tibble(task = task_name, subset = subset_iter,
-           beta = weights$beta, gamma = weights$gamma)
-  )
-}
-print(morcela_weights_by_subset)
-
-## The models, with the specifications of the main analysis's controlled
-## English branch: the base item takes a random intercept and a random slope
-## for every predictor.
-##   - Binary: grammatical vs. ungrammatical
-##   - Gradient: a decreasing smooth of the number of errors (DL distance)
-##   - Communication: a decreasing smooth of the errors per bit of information
-##     (DL distance / surprisal of the intended sentence) plus a decreasing
-##     smooth of that surprisal
-##   - SLOR and MORCELA: an increasing smooth of the score
-## The last model is the length check: Communication with length (in words) as
-## the information measure, with the random effects of SI section 3's
-## controlled English fit (section3_length.R).
-models_by_subset <- list()
-for (subset_iter in unique(item_means$subset)) {
-  print(paste0("Fitting models for ", subset_iter))
-
-  item_means_subset <- item_means %>% filter(subset == subset_iter)
-
-  grammatical <- scam(
-    response_num ~ grammatical_numeric +
-      s(item, bs="re") + s(item, grammatical_numeric, bs="re"),
-    data=item_means_subset
-  )
-
-  distance <- scam(
-    response_num ~ s(dl_distance, bs="mpd") +
-      s(item, bs="re") + s(item, dl_distance, bs="re"),
-    data=item_means_subset
-  )
-
-  weighted_distance <- scam(
-    response_num ~ s(weighted_dl_distance_surprisal, bs="mpd") + s(sum_surprisal, bs="mpd") +
-      s(item, bs="re") + s(item, weighted_dl_distance_surprisal, bs="re") +
-      s(item, sum_surprisal, bs="re"),
-    data=item_means_subset
-  )
-
-  slor <- scam(
-    response_num ~ s(slor, bs="mpi") +
-      s(item, bs="re") + s(item, slor, bs="re"),
-    data=item_means_subset
-  )
-
-  morcela <- scam(
-    response_num ~ s(morcela, bs="mpi") +
-      s(item, bs="re") + s(item, morcela, bs="re"),
-    data=item_means_subset
-  )
-
-  weighted_distance_length <- scam(
-    response_num ~ s(weighted_dl_distance, bs="mpd") + s(n_words, bs="mpd") +
-      s(item, bs="re") + s(item, weighted_dl_distance, bs="re") +
-      s(item, n_words, bs="re"),
-    data=item_means_subset
-  )
-
-  models_by_subset[[subset_iter]] <- list(
-    grammatical = grammatical,
-    distance = distance,
-    weighted_distance = weighted_distance,
-    slor = slor,
-    morcela = morcela,
-    weighted_distance_length = weighted_distance_length
-  )
-}
-
-## scam's inner fitting loop converged (one column per subset); the
-## smoothing-parameter search is checked below
-print(sapply(models_by_subset, sapply, `[[`, "conv"))
-
-## Marginal log-likelihoods, with the random effects integrated out, as in the
-## main analysis. `converged` is scam's inner fitting loop ($conv), which is
-## TRUE even when scam's search for the smoothing parameters stopped short;
-## bfgs_convergence is how that search ended ("Full convergence" when the
-## gradient of its smoothness score, GCV/UBRE, became small enough).
-model_fits <- tibble()
-for (subset_iter in names(models_by_subset)) {
-  model_fits <- bind_rows(model_fits, tibble(
-    subset = subset_iter,
-    fit = names(models_by_subset[[subset_iter]]),
-    log_likelihood = vapply(models_by_subset[[subset_iter]], marginal_logLik, numeric(1)),
-    converged = sapply(models_by_subset[[subset_iter]], `[[`, "conv"),
-    bfgs_convergence = sapply(lapply(models_by_subset[[subset_iter]], `[[`, "bfgs.info"), `[[`, "conv"),
-    optimizer = "bfgs"
-  ))
-}
-
-model_fits %>% count(bfgs_convergence) %>% print()
-
-## A fit whose search did not reach full convergence (it reached its 200-step
-## limit, or its last step found no lower score) is refit with scam's two other
-## optimizers, nlm and optim, as ../analysis/main_analysis.R checks its fits.
-## The fit reported is the one with the lowest smoothness score among the
-## original and the refits whose search converged; `optimizer` records which
-## (bfgs is scam's default). nlm's two messages of success end in "probably
-## solution"; optim's is "Successful completion".
-for (row_index in which(model_fits$bfgs_convergence != "Full convergence")) {
-  m <- models_by_subset[[model_fits$subset[row_index]]][[model_fits$fit[row_index]]]
-  refit_fits <- list(
-    bfgs = m,
-    nlm = scam(m$formula, data = m$model, optimizer = "nlm"),
-    optim = scam(m$formula, data = m$model, optimizer = "optim")
-  )
-  refits <- tibble(
-    subset = model_fits$subset[row_index],
-    fit = model_fits$fit[row_index],
-    optimizer = names(refit_fits),
-    search_convergence = c(m$bfgs.info$conv, refit_fits$nlm$nlm.info$conv,
-                           refit_fits$optim$optim.info$conv),
-    smoothness_score = sapply(refit_fits, `[[`, "gcv.ubre"),
-    log_likelihood = vapply(refit_fits, marginal_logLik, numeric(1))
-  )
-  print(as.data.frame(refits), digits = 7)
-
-  kept <- refits %>%
-    filter(optimizer == "bfgs" |
-             str_detect(search_convergence, "probably solution|Successful completion")) %>%
-    slice_min(smoothness_score, n = 1, with_ties = FALSE)
-  print(paste0("Kept: ", kept$optimizer, "; marginal log-likelihood change ",
-               round(kept$log_likelihood - model_fits$log_likelihood[row_index], 3)))
-
-  model_fits$optimizer[row_index] <- kept$optimizer
-  model_fits$log_likelihood[row_index] <- kept$log_likelihood
-  model_fits$converged[row_index] <- refit_fits[[kept$optimizer]]$conv
-}
-
-## The comparison with surprisal as the information measure is the five models.
-## The length check puts Communication's length fit in place of its surprisal
-## fit; the other four models have no information term, so they are the same
-## fits in both.
-likelihoods <- bind_rows(
-  Surprisal = model_fits %>% filter(fit != "weighted_distance_length"),
-  Length = model_fits %>%
-    filter(fit != "weighted_distance") %>%
-    mutate(fit = recode(fit, weighted_distance_length = "weighted_distance")),
-  .id = "information"
-) %>%
-  mutate(
-    task = task_name,
-    model = case_when(
-      fit == "grammatical" ~ "Binary",
-      fit == "distance" ~ "Gradient",
-      fit == "weighted_distance" ~ "Communication",
-      fit == "slor" ~ "SLOR",
-      fit == "morcela" ~ "MORCELA"
-    ) %>%
-      factor(levels = MODEL_LEVELS)
-  ) %>%
-  group_by(subset, information) %>%
-  mutate(
-    max_likelihood = max(log_likelihood),
-    likelihood_diff = log_likelihood - max_likelihood
-  ) %>%
-  ungroup() %>%
-  left_join(sample_sizes, by = "subset") %>%
-  left_join(count(item_means, subset, name = "n_cells"), by = "subset") %>%
-  arrange(subset, desc(information), model) %>%
-  select(task, subset, information, model, log_likelihood, max_likelihood,
-         likelihood_diff, converged, bfgs_convergence, optimizer,
-         n_participants, n_trials, n_cells)
-
-likelihoods %>%
-  select(subset, information, model, log_likelihood, likelihood_diff, converged,
-         optimizer) %>%
-  mutate(log_likelihood = round(log_likelihood, 1),
-         likelihood_diff = round(likelihood_diff, 1)) %>%
-  print(n = Inf)
-
-## ---- (2) The linear mixed model of the main text ----
-## Acceptability on DL distance x surprisal over trials, with the random effects
-## of the main analysis's controlled English fit, which are the maximal ones:
-## by-participant and by-item (base item) slopes for both predictors and their
-## interaction. Both predictors are z-scored within the trials analysed, as in
-## the main analysis, and the p-values are lmerTest's (Satterthwaite).
-##
-## Convergence. Each fit runs inside capture.output(type = "message"), which
-## records every message and warning printed while the model is fit (with
-## warn = 1, set above, warnings print as they happen): lme4's messages, and
-## lmerTest's warning when the Hessian of the variance parameters has a
-## negative eigenvalue. They go to the convergence column of the CSV. lme4
-## skips its gradient and Hessian checks on singular fits, which all of these
-## are, so those two checks are computed by hand below.
-lmer_fits <- list()
-lmer_messages <- list()
-for (subset_iter in unique(analysis_trials$subset)) {
-  print(paste0("Fitting the linear mixed model for ", subset_iter))
-  lmer_messages[[subset_iter]] <- capture.output(
-    lmer_fits[[subset_iter]] <- lmer(
-      acceptability ~ dl_distance * sum_surprisal +
-        (dl_distance * sum_surprisal|participant_id) +
-        (dl_distance * sum_surprisal|item),
-      data=analysis_trials %>%
-        filter(subset == subset_iter) %>%
-        mutate(
-          item = as.factor(item),
-          sum_surprisal = scale(sum_surprisal)[,1],
-          dl_distance = scale(dl_distance)[,1]
-        ),
-      ## bobyqa rather than the main text's nlminb: in lme4's allFit(), nlminbwrap
-      ## stops 26.6 REML log-likelihood units short of the optimum that bobyqa
-      ## and NLopt's BOBYQA reach (within 1.2e-4), with a negative eigenvalue of
-      ## the Hessian, and its fixed effects differ (surprisal slope .121 against
-      ## .185).
-      control = lmerControl(
-        optimizer ="bobyqa",
-        optCtrl = list(maxfun = 1e5)
-      )
-    ),
-    type = "message"
-  )
-}
-
-print(lapply(lmer_fits, summary))
-
-## Save the fixed effects, with the optimizer and its return code (0 = OK),
-## whether the fit is singular, the messages printed while fitting ("none" if
-## there were none), and lme4's gradient and Hessian checks, computed as lme4's
-## checkConv() does from the gradient and Hessian that lme4 stores at the
-## optimum (fit@optinfo$derivs):
-##   - max_gradient: the largest absolute gradient, scaled by the Hessian; lme4
-##     warns above 0.002. NA when the Hessian is not positive definite, where
-##     lme4 says "unable to evaluate scaled gradient".
-##   - negative_hessian_eigenvalues: the Hessian's eigenvalues below -1e-6;
-##     lme4 warns of a degenerate Hessian when there are any.
-lmm_dl_by_surprisal <- tibble()
-for (subset_iter in names(lmer_fits)) {
-  coefficients <- summary(lmer_fits[[subset_iter]])$coefficients
-  derivs <- lmer_fits[[subset_iter]]@optinfo$derivs
-  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
-  lmm_dl_by_surprisal <- bind_rows(lmm_dl_by_surprisal, tibble(
-    task = task_name,
-    subset = subset_iter,
-    term = rownames(coefficients),
-    estimate = coefficients[, "Estimate"],
-    se = coefficients[, "Std. Error"],
-    df = coefficients[, "df"],
-    t = coefficients[, "t value"],
-    p = coefficients[, "Pr(>|t|)"],
-    singular = isSingular(lmer_fits[[subset_iter]]),
-    optimizer = lmer_fits[[subset_iter]]@optinfo$optimizer,
-    optimizer_code = lmer_fits[[subset_iter]]@optinfo$conv$opt,
-    convergence = ifelse(length(lmer_messages[[subset_iter]]) > 0,
-                         paste(lmer_messages[[subset_iter]], collapse = "; "), "none"),
-    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
-                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
-    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
-                                             only.values = TRUE)$values < -1e-6)
-  ))
-}
-lmm_dl_by_surprisal <- lmm_dl_by_surprisal %>%
-  left_join(sample_sizes, by = "subset")
-
-lmm_dl_by_surprisal %>%
-  select(subset, term, estimate, se, t, p, singular, optimizer, optimizer_code,
-         convergence, max_gradient, negative_hessian_eigenvalues) %>%
-  print(n = Inf, width = Inf)
-
-## ---- (3) The surprisal slope among the error-free sentences ----
-## The main analysis's controlled English fit: the original sentences only,
-## surprisal z-scored within them, and by-participant and by-item surprisal
-## slopes (the maximal structure). Convergence is recorded as in (2).
-error_free_fits <- list()
-error_free_messages <- list()
-for (subset_iter in unique(analysis_trials$subset)) {
-  print(paste0("Fitting the error-free slope for ", subset_iter))
-  error_free_messages[[subset_iter]] <- capture.output(
-    error_free_fits[[subset_iter]] <- lmer(
-      acceptability ~ sum_surprisal +
-        (sum_surprisal | participant_id) +
-        (sum_surprisal | item),
-      data=analysis_trials %>%
-        filter(subset == subset_iter, dl_distance == 0) %>%
-        mutate(
-          item = as.factor(item),
-          sum_surprisal = scale(sum_surprisal)[,1]
-        ),
-      control = lmerControl(
-        optimizer ="bobyqa",
-        optCtrl = list(maxfun = 1e5)
-      )
-    ),
-    type = "message"
-  )
-}
-
-print(lapply(error_free_fits, summary))
-
-## beta is per SD of surprisal; sd_surprisal_bits (the SD among the error-free
-## trials analysed) converts it to per bit
-error_free_sizes <- analysis_trials %>%
-  filter(dl_distance == 0) %>%
-  group_by(subset) %>%
-  summarize(sd_surprisal_bits = sd(sum_surprisal),
-            n_participants = n_distinct(participant_id),
-            n_trials = n())
-
-## The convergence columns are those of (2)
-error_free_surprisal_slopes <- tibble()
-for (subset_iter in names(error_free_fits)) {
-  coefficients <- summary(error_free_fits[[subset_iter]])$coefficients
-  derivs <- error_free_fits[[subset_iter]]@optinfo$derivs
-  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
-  error_free_surprisal_slopes <- bind_rows(error_free_surprisal_slopes, tibble(
-    task = task_name,
-    subset = subset_iter,
-    beta = coefficients["sum_surprisal", "Estimate"],
-    se = coefficients["sum_surprisal", "Std. Error"],
-    df = coefficients["sum_surprisal", "df"],
-    t = coefficients["sum_surprisal", "t value"],
-    p = coefficients["sum_surprisal", "Pr(>|t|)"],
-    singular = isSingular(error_free_fits[[subset_iter]]),
-    optimizer = error_free_fits[[subset_iter]]@optinfo$optimizer,
-    optimizer_code = error_free_fits[[subset_iter]]@optinfo$conv$opt,
-    convergence = ifelse(length(error_free_messages[[subset_iter]]) > 0,
-                         paste(error_free_messages[[subset_iter]], collapse = "; "), "none"),
-    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
-                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
-    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
-                                             only.values = TRUE)$values < -1e-6)
-  ))
-}
-error_free_surprisal_slopes <- error_free_surprisal_slopes %>%
-  left_join(error_free_sizes, by = "subset")
-
-error_free_surprisal_slopes %>%
-  select(subset, beta, se, t, p, sd_surprisal_bits, singular, optimizer,
-         optimizer_code, convergence, max_gradient, negative_hessian_eigenvalues) %>%
-  print(width = Inf)
-
-## ---- Save the tables ----
-write_csv(likelihoods, paste0("outputs/s5_", task_name, "_likelihoods.csv"))
-write_csv(lmm_dl_by_surprisal, paste0("outputs/s5_", task_name, "_lmm_dl_by_surprisal.csv"))
-write_csv(error_free_surprisal_slopes,
-          paste0("outputs/s5_", task_name, "_error_free_surprisal_slopes.csv"))
-write_csv(morcela_weights_by_subset, paste0("outputs/s5_", task_name, "_morcela_weights.csv"))
-
-## ---- Figure: acceptability ----
-## The human-judgment curves of the main text's qualitative-predictions figure,
-## with its plotting code (p_baseline and p_gam in analysis/main_analysis.R),
-## for all trials of this study: it has no second task. Points are sentence
-## means (one item at one length in one condition); lines are GAM smooths of
-## those means over surprisal, one per DL distance, with 95% confidence bands.
-## Like the main figure, it is drawn at its print size, one PNAS column (8.7 cm)
-## wide, in the main figure's 8-pt print theme (theme_print_8pt there).
-## Where it differs from the main code: it has no "Human Judgments" title (there
-## are no model columns to tell it from) and shows its own legend, at the
-## bottom like the main figure's; the legend is centred on the whole plot, as
-## the main figure's collected legend is, so that it fits at this width; and it
-## leaves out "4+" and labels the "1-2" bucket "1", since these sentences have a
-## DL distance of 0, 1 or 3 only.
-plot_data_by_item <- analysis_trials %>%
-  filter(subset == "All trials") %>%
-  group_by(subset, item, length_level, condition_label, sum_surprisal, dl_distance) %>%
-  summarize(response = mean(acceptability), .groups = "drop") %>%
-  mutate(dl_distance_bucket = bucket_dl(dl_distance))
-
-p_acceptability <- ggplot(
-  plot_data_by_item,
-  aes(x = sum_surprisal, y = response, color = dl_distance_bucket)
-) +
-  geom_point(alpha = 0.5, size = 1.3, stroke = 0) +
-  geom_smooth(
-    method  = "gam",
-    formula = y ~ s(x, bs = "tp"),
-    se = TRUE,
-    linewidth = 0.5,
-    show.legend = FALSE
-  ) +
-  labs(x = "Sentence surprisal (bits)") +
-  theme_bw(base_size = 8) +
-  theme(panel.grid = element_blank(),
-        strip.background = element_blank(),
-        legend.key = element_blank(),
-        panel.border = element_blank(),
-        axis.line = element_line(linewidth = 0.3),
-        axis.ticks = element_line(linewidth = 0.3),
-        strip.text = element_text(face = "bold"),
-        plot.title = element_text(hjust = 0.5)) +
-  theme(
-    legend.position = "bottom",
-    legend.location = "plot",
-    legend.margin = margin(0, 0, 0, 0),
-    legend.box.spacing = unit(2, "pt"),
-    panel.spacing = unit(4, "pt")
-  ) +
-  scale_y_continuous(
-    limits = YLIM,
-    breaks = seq(1, 7, 2),
-    labels = seq(1, 7, 2),
-    name = "Acceptability Ratings (1-7 scale)"
-  ) +
-  scale_color_manual(
-    name   = "Damerau-Levenshtein Distance",
-    values = DL_COLORS,
-    breaks = c("0", "1-2", "3"),
-    labels = c("0" = "0", "1-2" = "1", "3" = "3"),
-    limits = DL_BUCKET_LEVELS,
-    drop   = FALSE,
-    guide  = guide_legend(
-      override.aes = list(alpha = 1, linewidth = 0, size = 1.6)
-    )
-  )
-
-if (interactive()) print(p_acceptability)
-
-ggsave(paste0("figures/s5_", task_name, "_all_trials.png"),
-       p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
-
-
-print("Done.")
-
-
-## #############################################################################
-## 5.5  Binary error detection + acceptability ratings (constructed sentences)
-## #############################################################################
-rm(list = setdiff(ls(), shared_objects))
-
-## =============================================================================
-## SI Section 5.5: Binary error detection + acceptability ratings (constructed
-## sentences)
-##
-## en_artificial_binary_error_detection. The 243 constructed sentences (27 base
-## items x short, medium and long x original, 1 swap and 3 swaps; see
-## the shared set-up above), and every participant sees every base item once. On each
-## trial the participant first answers "Are there any errors in this sentence?"
-## (Yes/No) and then, on the next screen, rates how acceptable the sentence is
-## (1-7).
-##
-## Judged correctly: the answer to the binary error detection question matches
-## literal_response, i.e. "No" (no error) for an original and "Yes" for a
-## swapped sentence.
-##
-## The main text's analyses, with sentence surprisal as Information(s) and the
-## specifications of the main analysis's controlled English experiment, each on
-## all trials and again on the trials judged correctly only:
-##   (1) the five models (Binary, Gradient, Communication, SLOR, MORCELA) as
-##       shape-constrained GAMs on item x condition means, compared on their
-##       marginal log-likelihood;
-##   (2) the linear mixed model of acceptability on DL distance x surprisal,
-##       over trials;
-##   (3) the surprisal slope among the original (error-free) sentences;
-##   (4) the length check, in the CSV only: Communication with length in place
-##       of surprisal.
-## Restricting to the trials judged correctly selects on a response that is
-## correlated with the rating, so all trials are the baseline to read the
-## correct-trial results against.
-##
-## Mixed models have the maximal random-effects structure. As in
-## ../analysis/main_analysis.R, the linear mixed models of (2) are fit with
-## nlminb and the error-free models with bobyqa (see (2)). Singular fits are
-## kept. For every mixed model the CSVs record the optimizer, every message
-## and warning printed while fitting it (lme4's and lmerTest's) and lme4's
-## gradient and Hessian checks.
-##
-## Figures: figures/s5_binary_error_detection_acceptability_ratings_yes_responses.png
-## (proportion of "yes" answers, over all binary error detection judgments) and
-## figures/s5_binary_error_detection_acceptability_ratings_correct_trials.png
-## (the main text's human-judgment curves, on the trials judged correctly)
-## Numbers: outputs/s5_binary_error_detection_acceptability_ratings_*.csv
-## The log-likelihoods are drawn together with the other studies' by
-## the figure at the end of this script.
-## =============================================================================
-
-task_name <- "binary_error_detection_acceptability_ratings"
-
-## ---- Responses: one row per screen: the binary error detection question (exp_b_comprehension), then the rating (exp_b) ----
-responses <- read_csv("../data/en_artificial_binary_error_detection/en_artificial_binary_error_detection_data.csv",
-                      show_col_types = FALSE)
-
-cat("\n---- export integrity ----\n")
-cat("participants in the file:", n_distinct(responses$participant_id), "\n")
-responses %>% distinct(participant_id, native_language) %>% count(native_language) %>% print()
-
-## The study is of native English speakers: drop anyone who answered No (nobody
-## did here). A blank answer is kept, as in the other two studies.
-non_native <- responses %>%
-  distinct(participant_id, native_language) %>%
-  filter(native_language %in% "No") %>%
-  pull(participant_id)
-cat("excluded as non-native:", length(non_native), "participant(s)\n")
-responses <- responses %>% filter(!participant_id %in% non_native)
-
-## Participants who also took the exchange identification + acceptability
-## ratings study (section 5.6) saw the same sentences twice; they are excluded
-## from both studies. The studies of constructed sentences share one set of
-## pseudonyms (en_artificial_<n>), so the same id in both is the same person.
-took_both <- intersect(
-  responses$participant_id,
-  read_csv("../data/en_artificial_exchange_identification_acceptability/en_artificial_exchange_identification_acceptability_data.csv",
-           show_col_types = FALSE)$participant_id)
-cat("excluded for also taking the exchange identification + acceptability ratings study:",
-    length(took_both), "participant(s)\n")
-responses <- responses %>% filter(!participant_id %in% took_both)
-
-judgments <- responses %>%
-  filter(experiment == "exp_b_comprehension") %>%
-  transmute(participant_id, item = as.integer(item), cond,
-            judgment_order = presentation_order,
-            ## Judged correctly: "No" for an original, "Yes" for a swap
-            correct = response == literal_response,
-            ## Reported an error: answered "Yes"
-            reported_error = response == "Yes")
-## A "yes" is correct for every sentence except an original
-stopifnot(all(judgments$reported_error == (judgments$correct != str_detect(judgments$cond, "^original"))))
-
-ratings <- responses %>%
-  filter(experiment == "exp_b") %>%
-  transmute(participant_id, item = as.integer(item), cond,
-            rating_order = presentation_order,
-            acceptability = as.numeric(substr(response, 1, 1)))
-
-responses %>% count(participant_id, name = "rows") %>% count(rows, name = "participants") %>% print()
-cat("(54 rows = 27 sentences x 2 questions; Surveyor writes no row for a skipped question)\n")
-cat("judgments without a rating:",
-    nrow(anti_join(judgments, ratings, by = c("participant_id", "item", "cond"))),
-    "| ratings without a judgment:",
-    nrow(anti_join(ratings, judgments, by = c("participant_id", "item", "cond"))), "\n")
-
-## Condition assignment: every participant judges and rates each base item at
-## most once, in one of its 9 conditions, and those who answered all 27 binary
-## error detection questions saw each condition 3 times. The participants by
-## how many items they judged, in how many of the 9 conditions, and the fewest
-## and most items they judged in one condition:
-stopifnot(
-  !anyDuplicated(judgments[c("participant_id", "item")]),
-  !anyDuplicated(ratings[c("participant_id", "item")])
-)
-judgments %>%
-  count(participant_id, cond) %>%
-  group_by(participant_id) %>%
-  summarize(items = sum(n), conditions = n(), fewest_per_condition = min(n),
-            most_per_condition = max(n)) %>%
-  count(items, conditions, fewest_per_condition, most_per_condition,
-        name = "participants") %>%
-  print(width = Inf)
-
-## Every binary error detection judgment, rated or not, with its sentence: the
-## correctness table and figure use all of them, as section 5.6 uses all
-## exchange identification trials
-judgment_trials <- judgments %>%
-  left_join(sentences, by = c("item", "cond"))
-
-## A trial is a sentence with both its binary error detection judgment and its
-## rating: the acceptability analyses use these
-trials <- judgments %>%
-  inner_join(ratings, by = c("participant_id", "item", "cond")) %>%
-  left_join(sentences, by = c("item", "cond"))
-
-## The rating is always the screen right after its binary error detection
-## question
-stopifnot(
-  !anyNA(judgment_trials),
-  !anyNA(trials),
-  all(trials$rating_order == trials$judgment_order + 1)
-)
-cat("binary error detection judgments:", nrow(judgment_trials),
-    "| participants analysed:", n_distinct(trials$participant_id),
-    "| trials (judged and rated):", nrow(trials), "\n")
-
-cells <- trials %>% count(item, cond)
-cat("item x condition cells seen:", nrow(cells), "of", nrow(sentences),
-    "| responses per cell: median", median(cells$n),
-    "range", min(cells$n), "-", max(cells$n), "\n")
-
-## ---- Binary error detection: proportion judged correctly ----
-## Over all binary error detection judgments, rated or not (as section 5.6
-## uses all exchange identification trials), by condition and length, and over
-## all lengths
-correctness <- bind_rows(
-  judgment_trials %>%
-    group_by(condition_label, length_level = as.character(length_level)) %>%
-    summarize(n_trials = n(), proportion_correct = mean(correct),
-              proportion_reported_error = mean(reported_error), .groups = "drop"),
-  judgment_trials %>%
-    group_by(condition_label) %>%
-    summarize(n_trials = n(), proportion_correct = mean(correct),
-              proportion_reported_error = mean(reported_error), .groups = "drop") %>%
-    mutate(length_level = "all")
-) %>%
-  mutate(task = task_name, .before = 1) %>%
-  arrange(condition_label, factor(length_level, levels = c("short", "medium", "long", "all")))
-
-print(correctness, n = Inf)
-write_csv(correctness, paste0("outputs/s5_", task_name, "_correctness.csv"))
-
-## ---- The trials analysed ----
-## One long table, with every analysis below run on each subset of it: all
-## trials, and the trials judged correctly
-analysis_trials <- bind_rows(
-  "All trials" = trials,
-  "Judged correctly" = trials %>% filter(correct),
-  .id = "subset"
-)
-
-sample_sizes <- analysis_trials %>%
-  group_by(subset) %>%
-  summarize(n_participants = n_distinct(participant_id), n_trials = n())
-print(sample_sizes)
-
-cat("\n---- mean rating by condition and length ----\n")
-analysis_trials %>%
-  group_by(subset, condition_label, length_level) %>%
-  summarize(mean_rating = round(mean(acceptability), 2), .groups = "drop") %>%
-  pivot_wider(names_from = length_level, values_from = mean_rating) %>%
-  print()
-
-## ---- (1) The five models on item x condition means ----
-## As in the main analysis, the models are fit to the mean rating of each
-## sentence (one base item at one length in one version) over the trials
-## analysed. SLOR is computed as in the main analysis.
-item_means <- analysis_trials %>%
-  group_by(subset, item, cond, length_level, condition_label, n_words,
-           sum_surprisal, dl_distance, weighted_dl_distance,
-           weighted_dl_distance_surprisal, grammatical_numeric,
-           log_p_sentence, log_p_unigram) %>%
-  summarize(response_num = mean(acceptability), .groups = "drop") %>%
-  mutate(
-    item = as.factor(item),
-    slor = (log_p_sentence - log_p_unigram) / n_words,
-    morcela = NA_real_
-  )
-
-## MORCELA's two weights are estimated on these same means, separately for each
-## subset, by the main analysis's recipe
-morcela_weights_by_subset <- tibble()
-for (subset_iter in unique(item_means$subset)) {
-  in_subset <- item_means$subset == subset_iter
-  weights <- morcela_weights(item_means[in_subset, ])
-  item_means$morcela[in_subset] <- morcela_score(item_means[in_subset, ], weights)
-  morcela_weights_by_subset <- bind_rows(
-    morcela_weights_by_subset,
-    tibble(task = task_name, subset = subset_iter,
-           beta = weights$beta, gamma = weights$gamma)
-  )
-}
-print(morcela_weights_by_subset)
-
-## The models, with the specifications of the main analysis's controlled
-## English branch: the base item takes a random intercept and a random slope
-## for every predictor.
-##   - Binary: grammatical vs. ungrammatical
-##   - Gradient: a decreasing smooth of the number of errors (DL distance)
-##   - Communication: a decreasing smooth of the errors per bit of information
-##     (DL distance / surprisal of the intended sentence) plus a decreasing
-##     smooth of that surprisal
-##   - SLOR and MORCELA: an increasing smooth of the score
-## The last model is the length check: Communication with length (in words) as
-## the information measure, with the random effects of SI section 3's
-## controlled English fit (section3_length.R).
-models_by_subset <- list()
-for (subset_iter in unique(item_means$subset)) {
-  print(paste0("Fitting models for ", subset_iter))
-
-  item_means_subset <- item_means %>% filter(subset == subset_iter)
-
-  grammatical <- scam(
-    response_num ~ grammatical_numeric +
-      s(item, bs="re") + s(item, grammatical_numeric, bs="re"),
-    data=item_means_subset
-  )
-
-  distance <- scam(
-    response_num ~ s(dl_distance, bs="mpd") +
-      s(item, bs="re") + s(item, dl_distance, bs="re"),
-    data=item_means_subset
-  )
-
-  weighted_distance <- scam(
-    response_num ~ s(weighted_dl_distance_surprisal, bs="mpd") + s(sum_surprisal, bs="mpd") +
-      s(item, bs="re") + s(item, weighted_dl_distance_surprisal, bs="re") +
-      s(item, sum_surprisal, bs="re"),
-    data=item_means_subset
-  )
-
-  slor <- scam(
-    response_num ~ s(slor, bs="mpi") +
-      s(item, bs="re") + s(item, slor, bs="re"),
-    data=item_means_subset
-  )
-
-  morcela <- scam(
-    response_num ~ s(morcela, bs="mpi") +
-      s(item, bs="re") + s(item, morcela, bs="re"),
-    data=item_means_subset
-  )
-
-  weighted_distance_length <- scam(
-    response_num ~ s(weighted_dl_distance, bs="mpd") + s(n_words, bs="mpd") +
-      s(item, bs="re") + s(item, weighted_dl_distance, bs="re") +
-      s(item, n_words, bs="re"),
-    data=item_means_subset
-  )
-
-  models_by_subset[[subset_iter]] <- list(
-    grammatical = grammatical,
-    distance = distance,
-    weighted_distance = weighted_distance,
-    slor = slor,
-    morcela = morcela,
-    weighted_distance_length = weighted_distance_length
-  )
-}
-
-## scam's inner fitting loop converged (one column per subset); the
-## smoothing-parameter search is checked below
-print(sapply(models_by_subset, sapply, `[[`, "conv"))
-
-## Marginal log-likelihoods, with the random effects integrated out, as in the
-## main analysis. `converged` is scam's inner fitting loop ($conv), which is
-## TRUE even when scam's search for the smoothing parameters stopped short;
-## bfgs_convergence is how that search ended ("Full convergence" when the
-## gradient of its smoothness score, GCV/UBRE, became small enough).
-model_fits <- tibble()
-for (subset_iter in names(models_by_subset)) {
-  model_fits <- bind_rows(model_fits, tibble(
-    subset = subset_iter,
-    fit = names(models_by_subset[[subset_iter]]),
-    log_likelihood = vapply(models_by_subset[[subset_iter]], marginal_logLik, numeric(1)),
-    converged = sapply(models_by_subset[[subset_iter]], `[[`, "conv"),
-    bfgs_convergence = sapply(lapply(models_by_subset[[subset_iter]], `[[`, "bfgs.info"), `[[`, "conv"),
-    optimizer = "bfgs"
-  ))
-}
-
-model_fits %>% count(bfgs_convergence) %>% print()
-
-## A fit whose search did not reach full convergence (it reached its 200-step
-## limit, or its last step found no lower score) is refit with scam's two other
-## optimizers, nlm and optim, as ../analysis/main_analysis.R checks its fits.
-## The fit reported is the one with the lowest smoothness score among the
-## original and the refits whose search converged; `optimizer` records which
-## (bfgs is scam's default). nlm's two messages of success end in "probably
-## solution"; optim's is "Successful completion".
-for (row_index in which(model_fits$bfgs_convergence != "Full convergence")) {
-  m <- models_by_subset[[model_fits$subset[row_index]]][[model_fits$fit[row_index]]]
-  refit_fits <- list(
-    bfgs = m,
-    nlm = scam(m$formula, data = m$model, optimizer = "nlm"),
-    optim = scam(m$formula, data = m$model, optimizer = "optim")
-  )
-  refits <- tibble(
-    subset = model_fits$subset[row_index],
-    fit = model_fits$fit[row_index],
-    optimizer = names(refit_fits),
-    search_convergence = c(m$bfgs.info$conv, refit_fits$nlm$nlm.info$conv,
-                           refit_fits$optim$optim.info$conv),
-    smoothness_score = sapply(refit_fits, `[[`, "gcv.ubre"),
-    log_likelihood = vapply(refit_fits, marginal_logLik, numeric(1))
-  )
-  print(as.data.frame(refits), digits = 7)
-
-  kept <- refits %>%
-    filter(optimizer == "bfgs" |
-             str_detect(search_convergence, "probably solution|Successful completion")) %>%
-    slice_min(smoothness_score, n = 1, with_ties = FALSE)
-  print(paste0("Kept: ", kept$optimizer, "; marginal log-likelihood change ",
-               round(kept$log_likelihood - model_fits$log_likelihood[row_index], 3)))
-
-  model_fits$optimizer[row_index] <- kept$optimizer
-  model_fits$log_likelihood[row_index] <- kept$log_likelihood
-  model_fits$converged[row_index] <- refit_fits[[kept$optimizer]]$conv
-}
-
-## The comparison with surprisal as the information measure is the five models.
-## The length check puts Communication's length fit in place of its surprisal
-## fit; the other four models have no information term, so they are the same
-## fits in both.
-likelihoods <- bind_rows(
-  Surprisal = model_fits %>% filter(fit != "weighted_distance_length"),
-  Length = model_fits %>%
-    filter(fit != "weighted_distance") %>%
-    mutate(fit = recode(fit, weighted_distance_length = "weighted_distance")),
-  .id = "information"
-) %>%
-  mutate(
-    task = task_name,
-    model = case_when(
-      fit == "grammatical" ~ "Binary",
-      fit == "distance" ~ "Gradient",
-      fit == "weighted_distance" ~ "Communication",
-      fit == "slor" ~ "SLOR",
-      fit == "morcela" ~ "MORCELA"
-    ) %>%
-      factor(levels = MODEL_LEVELS)
-  ) %>%
-  group_by(subset, information) %>%
-  mutate(
-    max_likelihood = max(log_likelihood),
-    likelihood_diff = log_likelihood - max_likelihood
-  ) %>%
-  ungroup() %>%
-  left_join(sample_sizes, by = "subset") %>%
-  left_join(count(item_means, subset, name = "n_cells"), by = "subset") %>%
-  arrange(subset, desc(information), model) %>%
-  select(task, subset, information, model, log_likelihood, max_likelihood,
-         likelihood_diff, converged, bfgs_convergence, optimizer,
-         n_participants, n_trials, n_cells)
-
-likelihoods %>%
-  select(subset, information, model, log_likelihood, likelihood_diff, converged,
-         optimizer) %>%
-  mutate(log_likelihood = round(log_likelihood, 1),
-         likelihood_diff = round(likelihood_diff, 1)) %>%
-  print(n = Inf)
-
-## ---- (2) The linear mixed model of the main text ----
-## Acceptability on DL distance x surprisal over trials, with the random effects
-## of the main analysis's controlled English fit, which are the maximal ones:
-## by-participant and by-item (base item) slopes for both predictors and their
-## interaction. Both predictors are z-scored within the trials analysed, as in
-## the main analysis, and the p-values are lmerTest's (Satterthwaite).
-##
-## Convergence. Each fit runs inside capture.output(type = "message"), which
-## records every message and warning printed while the model is fit (with
-## warn = 1, set above, warnings print as they happen): lme4's messages, and
-## lmerTest's warning when the Hessian of the variance parameters has a
-## negative eigenvalue. They go to the convergence column of the CSV. lme4
-## skips its gradient and Hessian checks on singular fits, which all of these
-## are, so those two checks are computed by hand below.
-lmer_fits <- list()
-lmer_messages <- list()
-
-## Both subsets: nlminb (nlminbwrap). With this maximal structure bobyqa stops
-## short of the optimum on all trials: lmerTest warns "Model failed to converge
-## with 1 negative eigenvalue: -1.4e+02", and lme4's own Hessian has the same
-## negative eigenvalue. In lme4's allFit(), nlminbwrap and NLopt's BOBYQA reach
-## the same, slightly better optimum (REML criterion 9925.716, against bobyqa's
-## 9926.004), with fixed effects identical to 3 decimals, and the nlminbwrap fit
-## passes every check. Its fixed effects differ from bobyqa's by at most
-## 0.00131 (the surprisal slope). The random effects are the same maximal ones.
-for (subset_iter in unique(analysis_trials$subset)) {
-  print(paste0("Fitting the linear mixed model for ", subset_iter))
-  lmer_messages[[subset_iter]] <- capture.output(
-    lmer_fits[[subset_iter]] <- lmer(
-      acceptability ~ dl_distance * sum_surprisal +
-        (dl_distance * sum_surprisal|participant_id) +
-        (dl_distance * sum_surprisal|item),
-      data=analysis_trials %>%
-        filter(subset == subset_iter) %>%
-        mutate(
-          item = as.factor(item),
-          sum_surprisal = scale(sum_surprisal)[,1],
-          dl_distance = scale(dl_distance)[,1]
-        ),
-      control = lmerControl(
-        optimizer ="nlminbwrap",
-        optCtrl = list(eval.max = 1e5, iter.max = 1e5)
-      )
-    ),
-    type = "message"
-  )
-}
-
-print(lapply(lmer_fits, summary))
-
-## Save the fixed effects, with the optimizer and its return code (0 = OK),
-## whether the fit is singular, the messages printed while fitting ("none" if
-## there were none), and lme4's gradient and Hessian checks, computed as lme4's
-## checkConv() does from the gradient and Hessian that lme4 stores at the
-## optimum (fit@optinfo$derivs):
-##   - max_gradient: the largest absolute gradient, scaled by the Hessian; lme4
-##     warns above 0.002. NA when the Hessian is not positive definite, where
-##     lme4 says "unable to evaluate scaled gradient".
-##   - negative_hessian_eigenvalues: the Hessian's eigenvalues below -1e-6;
-##     lme4 warns of a degenerate Hessian when there are any.
-lmm_dl_by_surprisal <- tibble()
-for (subset_iter in names(lmer_fits)) {
-  coefficients <- summary(lmer_fits[[subset_iter]])$coefficients
-  derivs <- lmer_fits[[subset_iter]]@optinfo$derivs
-  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
-  lmm_dl_by_surprisal <- bind_rows(lmm_dl_by_surprisal, tibble(
-    task = task_name,
-    subset = subset_iter,
-    term = rownames(coefficients),
-    estimate = coefficients[, "Estimate"],
-    se = coefficients[, "Std. Error"],
-    df = coefficients[, "df"],
-    t = coefficients[, "t value"],
-    p = coefficients[, "Pr(>|t|)"],
-    singular = isSingular(lmer_fits[[subset_iter]]),
-    optimizer = lmer_fits[[subset_iter]]@optinfo$optimizer,
-    optimizer_code = lmer_fits[[subset_iter]]@optinfo$conv$opt,
-    convergence = ifelse(length(lmer_messages[[subset_iter]]) > 0,
-                         paste(lmer_messages[[subset_iter]], collapse = "; "), "none"),
-    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
-                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
-    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
-                                             only.values = TRUE)$values < -1e-6)
-  ))
-}
-lmm_dl_by_surprisal <- lmm_dl_by_surprisal %>%
-  left_join(sample_sizes, by = "subset")
-
-lmm_dl_by_surprisal %>%
-  select(subset, term, estimate, se, t, p, singular, optimizer, optimizer_code,
-         convergence, max_gradient, negative_hessian_eigenvalues) %>%
-  print(n = Inf, width = Inf)
-
-## ---- (3) The surprisal slope among the error-free sentences ----
-## The main analysis's controlled English fit: the original sentences only,
-## surprisal z-scored within them, and by-participant and by-item surprisal
-## slopes (the maximal structure). Convergence is recorded as in (2).
-error_free_fits <- list()
-error_free_messages <- list()
-for (subset_iter in unique(analysis_trials$subset)) {
-  print(paste0("Fitting the error-free slope for ", subset_iter))
-  error_free_messages[[subset_iter]] <- capture.output(
-    error_free_fits[[subset_iter]] <- lmer(
-      acceptability ~ sum_surprisal +
-        (sum_surprisal | participant_id) +
-        (sum_surprisal | item),
-      data=analysis_trials %>%
-        filter(subset == subset_iter, dl_distance == 0) %>%
-        mutate(
-          item = as.factor(item),
-          sum_surprisal = scale(sum_surprisal)[,1]
-        ),
-      control = lmerControl(
-        optimizer ="bobyqa",
-        optCtrl = list(maxfun = 1e5)
-      )
-    ),
-    type = "message"
-  )
-}
-
-print(lapply(error_free_fits, summary))
-
-## beta is per SD of surprisal; sd_surprisal_bits (the SD among the error-free
-## trials analysed) converts it to per bit
-error_free_sizes <- analysis_trials %>%
-  filter(dl_distance == 0) %>%
-  group_by(subset) %>%
-  summarize(sd_surprisal_bits = sd(sum_surprisal),
-            n_participants = n_distinct(participant_id),
-            n_trials = n())
-
-## The convergence columns are those of (2)
-error_free_surprisal_slopes <- tibble()
-for (subset_iter in names(error_free_fits)) {
-  coefficients <- summary(error_free_fits[[subset_iter]])$coefficients
-  derivs <- error_free_fits[[subset_iter]]@optinfo$derivs
-  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
-  error_free_surprisal_slopes <- bind_rows(error_free_surprisal_slopes, tibble(
-    task = task_name,
-    subset = subset_iter,
-    beta = coefficients["sum_surprisal", "Estimate"],
-    se = coefficients["sum_surprisal", "Std. Error"],
-    df = coefficients["sum_surprisal", "df"],
-    t = coefficients["sum_surprisal", "t value"],
-    p = coefficients["sum_surprisal", "Pr(>|t|)"],
-    singular = isSingular(error_free_fits[[subset_iter]]),
-    optimizer = error_free_fits[[subset_iter]]@optinfo$optimizer,
-    optimizer_code = error_free_fits[[subset_iter]]@optinfo$conv$opt,
-    convergence = ifelse(length(error_free_messages[[subset_iter]]) > 0,
-                         paste(error_free_messages[[subset_iter]], collapse = "; "), "none"),
-    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
-                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
-    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
-                                             only.values = TRUE)$values < -1e-6)
-  ))
-}
-error_free_surprisal_slopes <- error_free_surprisal_slopes %>%
-  left_join(error_free_sizes, by = "subset")
-
-error_free_surprisal_slopes %>%
-  select(subset, beta, se, t, p, sd_surprisal_bits, singular, optimizer,
-         optimizer_code, convergence, max_gradient, negative_hessian_eigenvalues) %>%
-  print(width = Inf)
-
-## ---- Save the tables ----
-write_csv(likelihoods, paste0("outputs/s5_", task_name, "_likelihoods.csv"))
-write_csv(lmm_dl_by_surprisal, paste0("outputs/s5_", task_name, "_lmm_dl_by_surprisal.csv"))
-write_csv(error_free_surprisal_slopes,
-          paste0("outputs/s5_", task_name, "_error_free_surprisal_slopes.csv"))
-write_csv(morcela_weights_by_subset, paste0("outputs/s5_", task_name, "_morcela_weights.csv"))
-
-
-## ---- Figure: "yes" responses in binary error detection ----
-## Over all binary error detection judgments, rated or not, like the
-## correctness table. The y axis is the proportion of "yes" answers to "Are
-## there any errors in this sentence?": false alarms for the originals, and
-## detected errors for the swapped sentences. Points are sentences (one item at one length in one condition). The sentences of one item at one length share
-## their x (the surprisal of the intended sentence), so the points are
-## jittered sideways, by up to 2 bits, and never up or down, so that no point
-## is drawn outside 0-100%. Lines are logistic regressions of the trial-level
-## outcome on surprisal, one per condition; their 95% confidence bands are
-## computed on the logit scale, so they stay within 0-100%. They ignore that
-## trials are grouped by participant and item. The legend lists the conditions
-## from top to bottom in the order of the curves, and calls the swaps
-## "exchanges", as the text does.
-p_yes_responses <- ggplot(mapping = aes(x = sum_surprisal, color = condition_label,
-                                        fill = condition_label)) +
-  geom_point(data = judgment_trials %>%
-               group_by(condition_label, item, length_level, sum_surprisal) %>%
-               summarize(value = mean(reported_error), .groups = "drop"),
-             aes(y = value), alpha = 0.4,
-             position = position_jitter(width = 2, height = 0, seed = 2026)) +
-  geom_smooth(data = judgment_trials, aes(y = as.integer(reported_error)),
-              method = "glm", method.args = list(family = binomial), formula = y ~ x) +
-  scale_color_manual(name = "Condition", values = CONDITION_COLORS,
-                     labels = c("Original" = "Original", "1 swap" = "1 exchange",
-                                "3 swaps" = "3 exchanges"),
-                     aesthetics = c("colour", "fill"),
-                     guide = guide_legend(reverse = TRUE)) +
-  scale_x_continuous(name = "Sentence surprisal (bits)") +
-  scale_y_continuous(name = "Proportion of \"yes\" responses\n(reported an error)",
-                     labels = scales::percent, breaks = seq(0, 1, 0.25)) +
-  coord_cartesian(ylim = c(0, 1))
-
-if (interactive()) print(p_yes_responses)
-
-ggsave(paste0("figures/s5_", task_name, "_yes_responses.png"),
-       p_yes_responses, width = 8, height = 5.5)
-
-
-## ---- Figure: acceptability on the trials judged correctly ----
-## The human-judgment curves of the main text's qualitative-predictions figure,
-## with its plotting code (p_baseline and p_gam in analysis/main_analysis.R),
-## for the trials judged correctly. Points are sentence means (one item at one
-## length in one condition); lines are GAM smooths of those means over
-## surprisal, one per DL distance, with 95% confidence bands. Like the main
-## figure, it is drawn at its print size, one PNAS column (8.7 cm) wide, in the
-## main figure's 8-pt print theme (theme_print_8pt there). Where it differs
-## from the main code: it has no "Human Judgments" title (there are no model
-## columns to tell it from) and shows its own legend, at the bottom like the
-## main figure's; the legend is centred on the whole plot, as the main figure's
-## collected legend is, so that it fits at this width; and it leaves out "4+"
-## and labels the "1-2" bucket "1", since these sentences have a DL distance of
-## 0, 1 or 3 only.
-plot_data_by_item <- analysis_trials %>%
-  filter(subset == "Judged correctly") %>%
-  group_by(subset, item, length_level, condition_label, sum_surprisal, dl_distance) %>%
-  summarize(response = mean(acceptability), .groups = "drop") %>%
-  mutate(dl_distance_bucket = bucket_dl(dl_distance))
-
-p_acceptability <- ggplot(
-  plot_data_by_item,
-  aes(x = sum_surprisal, y = response, color = dl_distance_bucket)
-) +
-  geom_point(alpha = 0.5, size = 1.3, stroke = 0) +
-  geom_smooth(
-    method  = "gam",
-    formula = y ~ s(x, bs = "tp"),
-    se = TRUE,
-    linewidth = 0.5,
-    show.legend = FALSE
-  ) +
-  labs(x = "Sentence surprisal (bits)") +
-  theme_bw(base_size = 8) +
-  theme(panel.grid = element_blank(),
-        strip.background = element_blank(),
-        legend.key = element_blank(),
-        panel.border = element_blank(),
-        axis.line = element_line(linewidth = 0.3),
-        axis.ticks = element_line(linewidth = 0.3),
-        strip.text = element_text(face = "bold"),
-        plot.title = element_text(hjust = 0.5)) +
-  theme(
-    legend.position = "bottom",
-    legend.location = "plot",
-    legend.margin = margin(0, 0, 0, 0),
-    legend.box.spacing = unit(2, "pt"),
-    panel.spacing = unit(4, "pt")
-  ) +
-  scale_y_continuous(
-    limits = YLIM,
-    breaks = seq(1, 7, 2),
-    labels = seq(1, 7, 2),
-    name = "Acceptability Ratings (1-7 scale)"
-  ) +
-  scale_color_manual(
-    name   = "Damerau-Levenshtein Distance",
-    values = DL_COLORS,
-    breaks = c("0", "1-2", "3"),
-    labels = c("0" = "0", "1-2" = "1", "3" = "3"),
-    limits = DL_BUCKET_LEVELS,
-    drop   = FALSE,
-    guide  = guide_legend(
-      override.aes = list(alpha = 1, linewidth = 0, size = 1.6)
-    )
-  )
-
-if (interactive()) print(p_acceptability)
-
-ggsave(paste0("figures/s5_", task_name, "_correct_trials.png"),
-       p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
-
-
-print("Done.")
-
-
-## #############################################################################
-## 5.6  Exchange identification + acceptability ratings (constructed sentences)
-## #############################################################################
-rm(list = setdiff(ls(), shared_objects))
-
-## =============================================================================
-## SI Section 5.6: Exchange identification + acceptability ratings
+## SI Section 5.5: Exchange identification + acceptability ratings
 ## (constructed sentences)
 ##
 ## en_artificial_exchange_identification_acceptability. The 243 constructed
@@ -3939,7 +3395,7 @@ cat("excluded as non-native:", length(non_native), "participant(s)\n")
 responses <- responses %>% filter(!participant_id %in% non_native)
 
 ## Participants who also took the binary error detection + acceptability
-## ratings study (section 5.5) saw the same sentences twice; they are excluded
+## ratings study (section 5.3) saw the same sentences twice; they are excluded
 ## from both studies. The studies of constructed sentences share one set of
 ## pseudonyms (en_artificial_<n>), so the same id in both is the same person.
 took_both <- intersect(
@@ -4604,9 +4060,561 @@ print("Done.")
 
 
 ## #############################################################################
+## 5.6  Acceptability ratings only (constructed sentences)
+## #############################################################################
+rm(list = setdiff(ls(), c("length_controlled_setup", "constructed_setup")))
+invisible(list2env(constructed_setup, envir = globalenv()))
+
+## =============================================================================
+## SI Section 5.6: Acceptability ratings only (constructed sentences)
+##
+## en_artificial_acceptability_ratings. The 243 constructed sentences (27 base
+## items x short, medium and long x original, 1 swap and 3 swaps; see
+## the shared set-up above), and every participant sees every base item once.
+## Participants only rate each sentence (1-7), with the prompt and scale of the
+## main experiments.
+##
+## The main text's analyses, with sentence surprisal as Information(s) and the
+## specifications of the main analysis's controlled English experiment:
+##   (1) the five models (Binary, Gradient, Communication, SLOR, MORCELA) as
+##       shape-constrained GAMs on item x condition means, compared on their
+##       marginal log-likelihood;
+##   (2) the linear mixed model of acceptability on DL distance x surprisal,
+##       over trials;
+##   (3) the surprisal slope among the original (error-free) sentences;
+##   (4) the length check, in the CSV only: Communication with length in place
+##       of surprisal.
+## There is no second task in this study, so no trials can be singled out as
+## correct: every analysis uses all trials.
+##
+## Mixed models have the maximal random-effects structure and are fit with
+## bobyqa; singular fits are kept. ../analysis/main_analysis.R and sections
+## 5.3 and 5.5 fit the linear mixed model of (2) with nlminb, but here
+## nlminb stops short (see (2)). For every mixed model the CSVs record the
+## optimizer, every message and warning printed while fitting it (lme4's and
+## lmerTest's) and lme4's gradient and Hessian checks; see (2).
+##
+## Figure: figures/s5_acceptability_ratings_only_all_trials.png, the main
+## text's human-judgment curves for this study
+## Numbers: outputs/s5_acceptability_ratings_only_*.csv
+## The log-likelihoods are drawn together with the other studies' by
+## the figure at the end of this script.
+## =============================================================================
+
+task_name <- "acceptability_ratings_only"
+
+## ---- Responses ----
+responses <- read_csv("../data/en_artificial_acceptability_ratings/en_artificial_acceptability_ratings_data.csv",
+                      show_col_types = FALSE)
+
+cat("\n---- export integrity ----\n")
+cat("participants in the file:", n_distinct(responses$participant_id), "\n")
+responses %>% count(participant_id, name = "trials") %>% count(trials, name = "participants") %>% print()
+cat("(27 trials = complete; Surveyor writes no row for a skipped question)\n")
+responses %>% distinct(participant_id, native_language) %>% count(native_language) %>% print()
+
+## The study is of native English speakers: drop anyone who answered No.
+## A blank answer is kept, as in the other two studies.
+non_native <- responses %>%
+  distinct(participant_id, native_language) %>%
+  filter(native_language %in% "No") %>%
+  pull(participant_id)
+cat("excluded as non-native:", length(non_native), "participant(s)\n")
+
+trials <- responses %>%
+  filter(!participant_id %in% non_native, experiment == "exp_b") %>%
+  transmute(participant_id, item = as.integer(item), cond,
+            acceptability = as.numeric(substr(response, 1, 1))) %>%
+  left_join(sentences, by = c("item", "cond"))
+
+stopifnot(!anyNA(trials))
+
+## Condition assignment: every participant rates each base item at most once,
+## in one of its 9 conditions, and those who rated all 27 saw each condition 3
+## times. The participants by how many items they rated, in how many of the 9
+## conditions, and the fewest and most items they rated in one condition:
+stopifnot(!anyDuplicated(trials[c("participant_id", "item")]))
+trials %>%
+  count(participant_id, cond) %>%
+  group_by(participant_id) %>%
+  summarize(items = sum(n), conditions = n(), fewest_per_condition = min(n),
+            most_per_condition = max(n)) %>%
+  count(items, conditions, fewest_per_condition, most_per_condition,
+        name = "participants") %>%
+  print(width = Inf)
+
+cat("participants analysed:", n_distinct(trials$participant_id), "| trials:", nrow(trials), "\n")
+
+cells <- trials %>% count(item, cond)
+cat("item x condition cells seen:", nrow(cells), "of", nrow(sentences),
+    "| ratings per cell: median", median(cells$n),
+    "range", min(cells$n), "-", max(cells$n), "\n")
+
+cat("\n---- mean rating by condition and length ----\n")
+trials %>%
+  group_by(condition_label, length_level) %>%
+  summarize(mean_rating = round(mean(acceptability), 2), .groups = "drop") %>%
+  pivot_wider(names_from = length_level, values_from = mean_rating) %>%
+  print()
+
+## ---- The trials analysed ----
+## One long table, with every analysis below run on each subset of it. This
+## study has one subset: all trials.
+analysis_trials <- bind_rows("All trials" = trials, .id = "subset")
+
+sample_sizes <- analysis_trials %>%
+  group_by(subset) %>%
+  summarize(n_participants = n_distinct(participant_id), n_trials = n())
+print(sample_sizes)
+
+## ---- (1) The five models on item x condition means ----
+## As in the main analysis, the models are fit to the mean rating of each
+## sentence (one base item at one length in one version) over the trials
+## analysed. SLOR is computed as in the main analysis.
+item_means <- analysis_trials %>%
+  group_by(subset, item, cond, length_level, condition_label, n_words,
+           sum_surprisal, dl_distance, weighted_dl_distance,
+           weighted_dl_distance_surprisal, grammatical_numeric,
+           log_p_sentence, log_p_unigram) %>%
+  summarize(response_num = mean(acceptability), .groups = "drop") %>%
+  mutate(
+    item = as.factor(item),
+    slor = (log_p_sentence - log_p_unigram) / n_words,
+    morcela = NA_real_
+  )
+
+## MORCELA's two weights are estimated on these same means, separately for each
+## subset, by the main analysis's recipe
+morcela_weights_by_subset <- tibble()
+for (subset_iter in unique(item_means$subset)) {
+  in_subset <- item_means$subset == subset_iter
+  weights <- morcela_weights(item_means[in_subset, ])
+  item_means$morcela[in_subset] <- morcela_score(item_means[in_subset, ], weights)
+  morcela_weights_by_subset <- bind_rows(
+    morcela_weights_by_subset,
+    tibble(task = task_name, subset = subset_iter,
+           beta = weights$beta, gamma = weights$gamma)
+  )
+}
+print(morcela_weights_by_subset)
+
+## The models, with the specifications of the main analysis's controlled
+## English branch: the base item takes a random intercept and a random slope
+## for every predictor.
+##   - Binary: grammatical vs. ungrammatical
+##   - Gradient: a decreasing smooth of the number of errors (DL distance)
+##   - Communication: a decreasing smooth of the errors per bit of information
+##     (DL distance / surprisal of the intended sentence) plus a decreasing
+##     smooth of that surprisal
+##   - SLOR and MORCELA: an increasing smooth of the score
+## The last model is the length check: Communication with length (in words) as
+## the information measure, with the random effects of SI section 3's
+## controlled English fit (section3_length.R).
+models_by_subset <- list()
+for (subset_iter in unique(item_means$subset)) {
+  print(paste0("Fitting models for ", subset_iter))
+
+  item_means_subset <- item_means %>% filter(subset == subset_iter)
+
+  grammatical <- scam(
+    response_num ~ grammatical_numeric +
+      s(item, bs="re") + s(item, grammatical_numeric, bs="re"),
+    data=item_means_subset
+  )
+
+  distance <- scam(
+    response_num ~ s(dl_distance, bs="mpd") +
+      s(item, bs="re") + s(item, dl_distance, bs="re"),
+    data=item_means_subset
+  )
+
+  weighted_distance <- scam(
+    response_num ~ s(weighted_dl_distance_surprisal, bs="mpd") + s(sum_surprisal, bs="mpd") +
+      s(item, bs="re") + s(item, weighted_dl_distance_surprisal, bs="re") +
+      s(item, sum_surprisal, bs="re"),
+    data=item_means_subset
+  )
+
+  slor <- scam(
+    response_num ~ s(slor, bs="mpi") +
+      s(item, bs="re") + s(item, slor, bs="re"),
+    data=item_means_subset
+  )
+
+  morcela <- scam(
+    response_num ~ s(morcela, bs="mpi") +
+      s(item, bs="re") + s(item, morcela, bs="re"),
+    data=item_means_subset
+  )
+
+  weighted_distance_length <- scam(
+    response_num ~ s(weighted_dl_distance, bs="mpd") + s(n_words, bs="mpd") +
+      s(item, bs="re") + s(item, weighted_dl_distance, bs="re") +
+      s(item, n_words, bs="re"),
+    data=item_means_subset
+  )
+
+  models_by_subset[[subset_iter]] <- list(
+    grammatical = grammatical,
+    distance = distance,
+    weighted_distance = weighted_distance,
+    slor = slor,
+    morcela = morcela,
+    weighted_distance_length = weighted_distance_length
+  )
+}
+
+## scam's inner fitting loop converged (one column per subset); the
+## smoothing-parameter search is checked below
+print(sapply(models_by_subset, sapply, `[[`, "conv"))
+
+## Marginal log-likelihoods, with the random effects integrated out, as in the
+## main analysis. `converged` is scam's inner fitting loop ($conv), which is
+## TRUE even when scam's search for the smoothing parameters stopped short;
+## bfgs_convergence is how that search ended ("Full convergence" when the
+## gradient of its smoothness score, GCV/UBRE, became small enough).
+model_fits <- tibble()
+for (subset_iter in names(models_by_subset)) {
+  model_fits <- bind_rows(model_fits, tibble(
+    subset = subset_iter,
+    fit = names(models_by_subset[[subset_iter]]),
+    log_likelihood = vapply(models_by_subset[[subset_iter]], marginal_logLik, numeric(1)),
+    converged = sapply(models_by_subset[[subset_iter]], `[[`, "conv"),
+    bfgs_convergence = sapply(lapply(models_by_subset[[subset_iter]], `[[`, "bfgs.info"), `[[`, "conv"),
+    optimizer = "bfgs"
+  ))
+}
+
+model_fits %>% count(bfgs_convergence) %>% print()
+
+## A fit whose search did not reach full convergence (it reached its 200-step
+## limit, or its last step found no lower score) is refit with scam's two other
+## optimizers, nlm and optim, as ../analysis/main_analysis.R checks its fits.
+## The fit reported is the one with the lowest smoothness score among the
+## original and the refits whose search converged; `optimizer` records which
+## (bfgs is scam's default). nlm's two messages of success end in "probably
+## solution"; optim's is "Successful completion".
+for (row_index in which(model_fits$bfgs_convergence != "Full convergence")) {
+  m <- models_by_subset[[model_fits$subset[row_index]]][[model_fits$fit[row_index]]]
+  refit_fits <- list(
+    bfgs = m,
+    nlm = scam(m$formula, data = m$model, optimizer = "nlm"),
+    optim = scam(m$formula, data = m$model, optimizer = "optim")
+  )
+  refits <- tibble(
+    subset = model_fits$subset[row_index],
+    fit = model_fits$fit[row_index],
+    optimizer = names(refit_fits),
+    search_convergence = c(m$bfgs.info$conv, refit_fits$nlm$nlm.info$conv,
+                           refit_fits$optim$optim.info$conv),
+    smoothness_score = sapply(refit_fits, `[[`, "gcv.ubre"),
+    log_likelihood = vapply(refit_fits, marginal_logLik, numeric(1))
+  )
+  print(as.data.frame(refits), digits = 7)
+
+  kept <- refits %>%
+    filter(optimizer == "bfgs" |
+             str_detect(search_convergence, "probably solution|Successful completion")) %>%
+    slice_min(smoothness_score, n = 1, with_ties = FALSE)
+  print(paste0("Kept: ", kept$optimizer, "; marginal log-likelihood change ",
+               round(kept$log_likelihood - model_fits$log_likelihood[row_index], 3)))
+
+  model_fits$optimizer[row_index] <- kept$optimizer
+  model_fits$log_likelihood[row_index] <- kept$log_likelihood
+  model_fits$converged[row_index] <- refit_fits[[kept$optimizer]]$conv
+}
+
+## The comparison with surprisal as the information measure is the five models.
+## The length check puts Communication's length fit in place of its surprisal
+## fit; the other four models have no information term, so they are the same
+## fits in both.
+likelihoods <- bind_rows(
+  Surprisal = model_fits %>% filter(fit != "weighted_distance_length"),
+  Length = model_fits %>%
+    filter(fit != "weighted_distance") %>%
+    mutate(fit = recode(fit, weighted_distance_length = "weighted_distance")),
+  .id = "information"
+) %>%
+  mutate(
+    task = task_name,
+    model = case_when(
+      fit == "grammatical" ~ "Binary",
+      fit == "distance" ~ "Gradient",
+      fit == "weighted_distance" ~ "Communication",
+      fit == "slor" ~ "SLOR",
+      fit == "morcela" ~ "MORCELA"
+    ) %>%
+      factor(levels = MODEL_LEVELS)
+  ) %>%
+  group_by(subset, information) %>%
+  mutate(
+    max_likelihood = max(log_likelihood),
+    likelihood_diff = log_likelihood - max_likelihood
+  ) %>%
+  ungroup() %>%
+  left_join(sample_sizes, by = "subset") %>%
+  left_join(count(item_means, subset, name = "n_cells"), by = "subset") %>%
+  arrange(subset, desc(information), model) %>%
+  select(task, subset, information, model, log_likelihood, max_likelihood,
+         likelihood_diff, converged, bfgs_convergence, optimizer,
+         n_participants, n_trials, n_cells)
+
+likelihoods %>%
+  select(subset, information, model, log_likelihood, likelihood_diff, converged,
+         optimizer) %>%
+  mutate(log_likelihood = round(log_likelihood, 1),
+         likelihood_diff = round(likelihood_diff, 1)) %>%
+  print(n = Inf)
+
+## ---- (2) The linear mixed model of the main text ----
+## Acceptability on DL distance x surprisal over trials, with the random effects
+## of the main analysis's controlled English fit, which are the maximal ones:
+## by-participant and by-item (base item) slopes for both predictors and their
+## interaction. Both predictors are z-scored within the trials analysed, as in
+## the main analysis, and the p-values are lmerTest's (Satterthwaite).
+##
+## Convergence. Each fit runs inside capture.output(type = "message"), which
+## records every message and warning printed while the model is fit (with
+## warn = 1, set above, warnings print as they happen): lme4's messages, and
+## lmerTest's warning when the Hessian of the variance parameters has a
+## negative eigenvalue. They go to the convergence column of the CSV. lme4
+## skips its gradient and Hessian checks on singular fits, which all of these
+## are, so those two checks are computed by hand below.
+lmer_fits <- list()
+lmer_messages <- list()
+for (subset_iter in unique(analysis_trials$subset)) {
+  print(paste0("Fitting the linear mixed model for ", subset_iter))
+  lmer_messages[[subset_iter]] <- capture.output(
+    lmer_fits[[subset_iter]] <- lmer(
+      acceptability ~ dl_distance * sum_surprisal +
+        (dl_distance * sum_surprisal|participant_id) +
+        (dl_distance * sum_surprisal|item),
+      data=analysis_trials %>%
+        filter(subset == subset_iter) %>%
+        mutate(
+          item = as.factor(item),
+          sum_surprisal = scale(sum_surprisal)[,1],
+          dl_distance = scale(dl_distance)[,1]
+        ),
+      ## bobyqa rather than the main text's nlminb: in lme4's allFit(), nlminbwrap
+      ## stops 26.6 REML log-likelihood units short of the optimum that bobyqa
+      ## and NLopt's BOBYQA reach (within 1.2e-4), with a negative eigenvalue of
+      ## the Hessian, and its fixed effects differ (surprisal slope .121 against
+      ## .185).
+      control = lmerControl(
+        optimizer ="bobyqa",
+        optCtrl = list(maxfun = 1e5)
+      )
+    ),
+    type = "message"
+  )
+}
+
+print(lapply(lmer_fits, summary))
+
+## Save the fixed effects, with the optimizer and its return code (0 = OK),
+## whether the fit is singular, the messages printed while fitting ("none" if
+## there were none), and lme4's gradient and Hessian checks, computed as lme4's
+## checkConv() does from the gradient and Hessian that lme4 stores at the
+## optimum (fit@optinfo$derivs):
+##   - max_gradient: the largest absolute gradient, scaled by the Hessian; lme4
+##     warns above 0.002. NA when the Hessian is not positive definite, where
+##     lme4 says "unable to evaluate scaled gradient".
+##   - negative_hessian_eigenvalues: the Hessian's eigenvalues below -1e-6;
+##     lme4 warns of a degenerate Hessian when there are any.
+lmm_dl_by_surprisal <- tibble()
+for (subset_iter in names(lmer_fits)) {
+  coefficients <- summary(lmer_fits[[subset_iter]])$coefficients
+  derivs <- lmer_fits[[subset_iter]]@optinfo$derivs
+  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
+  lmm_dl_by_surprisal <- bind_rows(lmm_dl_by_surprisal, tibble(
+    task = task_name,
+    subset = subset_iter,
+    term = rownames(coefficients),
+    estimate = coefficients[, "Estimate"],
+    se = coefficients[, "Std. Error"],
+    df = coefficients[, "df"],
+    t = coefficients[, "t value"],
+    p = coefficients[, "Pr(>|t|)"],
+    singular = isSingular(lmer_fits[[subset_iter]]),
+    optimizer = lmer_fits[[subset_iter]]@optinfo$optimizer,
+    optimizer_code = lmer_fits[[subset_iter]]@optinfo$conv$opt,
+    convergence = ifelse(length(lmer_messages[[subset_iter]]) > 0,
+                         paste(lmer_messages[[subset_iter]], collapse = "; "), "none"),
+    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
+                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
+    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
+                                             only.values = TRUE)$values < -1e-6)
+  ))
+}
+lmm_dl_by_surprisal <- lmm_dl_by_surprisal %>%
+  left_join(sample_sizes, by = "subset")
+
+lmm_dl_by_surprisal %>%
+  select(subset, term, estimate, se, t, p, singular, optimizer, optimizer_code,
+         convergence, max_gradient, negative_hessian_eigenvalues) %>%
+  print(n = Inf, width = Inf)
+
+## ---- (3) The surprisal slope among the error-free sentences ----
+## The main analysis's controlled English fit: the original sentences only,
+## surprisal z-scored within them, and by-participant and by-item surprisal
+## slopes (the maximal structure). Convergence is recorded as in (2).
+error_free_fits <- list()
+error_free_messages <- list()
+for (subset_iter in unique(analysis_trials$subset)) {
+  print(paste0("Fitting the error-free slope for ", subset_iter))
+  error_free_messages[[subset_iter]] <- capture.output(
+    error_free_fits[[subset_iter]] <- lmer(
+      acceptability ~ sum_surprisal +
+        (sum_surprisal | participant_id) +
+        (sum_surprisal | item),
+      data=analysis_trials %>%
+        filter(subset == subset_iter, dl_distance == 0) %>%
+        mutate(
+          item = as.factor(item),
+          sum_surprisal = scale(sum_surprisal)[,1]
+        ),
+      control = lmerControl(
+        optimizer ="bobyqa",
+        optCtrl = list(maxfun = 1e5)
+      )
+    ),
+    type = "message"
+  )
+}
+
+print(lapply(error_free_fits, summary))
+
+## beta is per SD of surprisal; sd_surprisal_bits (the SD among the error-free
+## trials analysed) converts it to per bit
+error_free_sizes <- analysis_trials %>%
+  filter(dl_distance == 0) %>%
+  group_by(subset) %>%
+  summarize(sd_surprisal_bits = sd(sum_surprisal),
+            n_participants = n_distinct(participant_id),
+            n_trials = n())
+
+## The convergence columns are those of (2)
+error_free_surprisal_slopes <- tibble()
+for (subset_iter in names(error_free_fits)) {
+  coefficients <- summary(error_free_fits[[subset_iter]])$coefficients
+  derivs <- error_free_fits[[subset_iter]]@optinfo$derivs
+  scaled_gradient <- try(solve(chol(derivs$Hessian), derivs$gradient), silent = TRUE)
+  error_free_surprisal_slopes <- bind_rows(error_free_surprisal_slopes, tibble(
+    task = task_name,
+    subset = subset_iter,
+    beta = coefficients["sum_surprisal", "Estimate"],
+    se = coefficients["sum_surprisal", "Std. Error"],
+    df = coefficients["sum_surprisal", "df"],
+    t = coefficients["sum_surprisal", "t value"],
+    p = coefficients["sum_surprisal", "Pr(>|t|)"],
+    singular = isSingular(error_free_fits[[subset_iter]]),
+    optimizer = error_free_fits[[subset_iter]]@optinfo$optimizer,
+    optimizer_code = error_free_fits[[subset_iter]]@optinfo$conv$opt,
+    convergence = ifelse(length(error_free_messages[[subset_iter]]) > 0,
+                         paste(error_free_messages[[subset_iter]], collapse = "; "), "none"),
+    max_gradient = ifelse(inherits(scaled_gradient, "try-error"), NA_real_,
+                          max(pmin(abs(scaled_gradient), abs(derivs$gradient)))),
+    negative_hessian_eigenvalues = sum(eigen(derivs$Hessian, symmetric = TRUE,
+                                             only.values = TRUE)$values < -1e-6)
+  ))
+}
+error_free_surprisal_slopes <- error_free_surprisal_slopes %>%
+  left_join(error_free_sizes, by = "subset")
+
+error_free_surprisal_slopes %>%
+  select(subset, beta, se, t, p, sd_surprisal_bits, singular, optimizer,
+         optimizer_code, convergence, max_gradient, negative_hessian_eigenvalues) %>%
+  print(width = Inf)
+
+## ---- Save the tables ----
+write_csv(likelihoods, paste0("outputs/s5_", task_name, "_likelihoods.csv"))
+write_csv(lmm_dl_by_surprisal, paste0("outputs/s5_", task_name, "_lmm_dl_by_surprisal.csv"))
+write_csv(error_free_surprisal_slopes,
+          paste0("outputs/s5_", task_name, "_error_free_surprisal_slopes.csv"))
+write_csv(morcela_weights_by_subset, paste0("outputs/s5_", task_name, "_morcela_weights.csv"))
+
+## ---- Figure: acceptability ----
+## The human-judgment curves of the main text's qualitative-predictions figure,
+## with its plotting code (p_baseline and p_gam in analysis/main_analysis.R),
+## for all trials of this study: it has no second task. Points are sentence
+## means (one item at one length in one condition); lines are GAM smooths of
+## those means over surprisal, one per DL distance, with 95% confidence bands.
+## Like the main figure, it is drawn at its print size, one PNAS column (8.7 cm)
+## wide, in the main figure's 8-pt print theme (theme_print_8pt there).
+## Where it differs from the main code: it has no "Human Judgments" title (there
+## are no model columns to tell it from) and shows its own legend, at the
+## bottom like the main figure's; the legend is centred on the whole plot, as
+## the main figure's collected legend is, so that it fits at this width; and it
+## leaves out "4+" and labels the "1-2" bucket "1", since these sentences have a
+## DL distance of 0, 1 or 3 only.
+plot_data_by_item <- analysis_trials %>%
+  filter(subset == "All trials") %>%
+  group_by(subset, item, length_level, condition_label, sum_surprisal, dl_distance) %>%
+  summarize(response = mean(acceptability), .groups = "drop") %>%
+  mutate(dl_distance_bucket = bucket_dl(dl_distance))
+
+p_acceptability <- ggplot(
+  plot_data_by_item,
+  aes(x = sum_surprisal, y = response, color = dl_distance_bucket)
+) +
+  geom_point(alpha = 0.5, size = 1.3, stroke = 0) +
+  geom_smooth(
+    method  = "gam",
+    formula = y ~ s(x, bs = "tp"),
+    se = TRUE,
+    linewidth = 0.5,
+    show.legend = FALSE
+  ) +
+  labs(x = "Sentence surprisal (bits)") +
+  theme_bw(base_size = 8) +
+  theme(panel.grid = element_blank(),
+        strip.background = element_blank(),
+        legend.key = element_blank(),
+        panel.border = element_blank(),
+        axis.line = element_line(linewidth = 0.3),
+        axis.ticks = element_line(linewidth = 0.3),
+        strip.text = element_text(face = "bold"),
+        plot.title = element_text(hjust = 0.5)) +
+  theme(
+    legend.position = "bottom",
+    legend.location = "plot",
+    legend.margin = margin(0, 0, 0, 0),
+    legend.box.spacing = unit(2, "pt"),
+    panel.spacing = unit(4, "pt")
+  ) +
+  scale_y_continuous(
+    limits = YLIM,
+    breaks = seq(1, 7, 2),
+    labels = seq(1, 7, 2),
+    name = "Acceptability Ratings (1-7 scale)"
+  ) +
+  scale_color_manual(
+    name   = "Damerau-Levenshtein Distance",
+    values = DL_COLORS,
+    breaks = c("0", "1-2", "3"),
+    labels = c("0" = "0", "1-2" = "1", "3" = "3"),
+    limits = DL_BUCKET_LEVELS,
+    drop   = FALSE,
+    guide  = guide_legend(
+      override.aes = list(alpha = 1, linewidth = 0, size = 1.6)
+    )
+  )
+
+if (interactive()) print(p_acceptability)
+
+ggsave(paste0("figures/s5_", task_name, "_all_trials.png"),
+       p_acceptability, width = 3.42, height = 2.6, units = "in", dpi = 300)
+
+
+print("Done.")
+
+
+## #############################################################################
 ## Figure: the five models' log-likelihoods in the six studies
 ## #############################################################################
-rm(list = setdiff(ls(), shared_objects))
+rm(list = setdiff(ls(), c("length_controlled_setup", "constructed_setup")))
+invisible(list2env(constructed_setup, envir = globalenv()))
 
 ## =============================================================================
 ## SI Section 5: the five models' log-likelihoods in the six studies, with the
@@ -4620,10 +4628,10 @@ rm(list = setdiff(ls(), shared_objects))
 ##   - original materials: the main text's English experiment, then 5.1 on the
 ##     trials judged correctly;
 ##   - length-controlled materials: the main text's English (controlled)
-##     experiment, then 5.2 on the trials judged correctly and 5.3 on all trials
+##     experiment, then 5.2 on the trials judged correctly and 5.4 on all trials
 ##     (it has no second task);
-##   - constructed materials: 5.4 on all trials (it has no second task), 5.5 on
-##     the trials judged correctly and 5.6 on the trials identified correctly.
+##   - constructed materials: 5.6 on all trials (it has no second task), 5.3 on
+##     the trials judged correctly and 5.5 on the trials identified correctly.
 ## The two main-text rows are those of the main figure, read from
 ## ../analysis/outputs/likelihoods_by_language.csv, which
 ## ../analysis/main_analysis.R writes.

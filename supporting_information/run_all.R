@@ -18,10 +18,10 @@
 ##     length-controlled materials of the English (controlled) experiment,
 ##     binary error detection + acceptability ratings (5.2,
 ##     ../data/en_experimental_binary_error_detection) and acceptability
-##     ratings with the errors highlighted (5.3, ../data/en_highlighted_errors);
-##     and the three studies of constructed sentences, acceptability ratings
-##     only (5.4), binary error detection + acceptability ratings (5.5) and
-##     exchange identification + acceptability ratings (5.6), read from the
+##     ratings with the errors highlighted (5.4, ../data/en_highlighted_errors);
+##     and the three studies of constructed sentences, binary error detection +
+##     acceptability ratings (5.3), exchange identification + acceptability
+##     ratings (5.5) and acceptability ratings only (5.6), read from the
 ##     ../data/en_artificial_* folders. It ends with the figure of the five
 ##     models' log-likelihoods in the six studies, with the main text's
 ##     English and English (controlled) experiments.

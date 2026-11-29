@@ -60,7 +60,7 @@ WORDFREQ_LANGUAGES = {
 
 # The three constructed-sentence experiments of SI section 5 all show the same
 # 243 sentences (27 items x 9 conditions), so we score them once, from the
-# materials of SI 5.2 (acceptability ratings only).
+# materials of SI 5.6 (acceptability ratings only).
 EN_ARTIFICIAL_MATERIALS = os.path.join(
     "en_artificial_acceptability_ratings",
     "materials_en_artificial_acceptability_ratings.csv",

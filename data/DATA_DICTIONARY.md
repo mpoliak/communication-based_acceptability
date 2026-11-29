@@ -209,7 +209,7 @@ scores <- read_csv("slor_morcela_scores.csv", col_types = cols(item = col_charac
   `-log_p_sentence` of the `original_<length>` row, joined on (`item`, length),
   where length is the suffix of `condition`. The original and swapped versions of
   an item at one length share it; its short, medium and long versions differ.
-- The length-controlled follow-ups of SI section 5 (5.2 and 5.3) show sentences
+- The length-controlled follow-ups of SI section 5 (5.2 and 5.4) show sentences
   of `en_exp` and use its rows, as the main analysis does.
 
 ---
@@ -277,14 +277,14 @@ that the three constructed-sentence studies are built from.
 |---|---|---|---|
 | `en_binary_error_detection/` | `data_en_binary_error_detection.csv`, 80 participants (`en_awareness_<n>`) | The 72 items of the English experiment (`en`) in `original`, `swap_1`, `swap_3` and `random`. On each trial a binary error detection question (`exp_b_comprehension`), then a rating (`exp_b`) | SI 5.1, binary error detection + acceptability ratings on the original materials (`supporting_information/section5_awareness_of_grammatical_errors.R`, part 5.1) |
 | `en_experimental_binary_error_detection/` | `data_en_exp_binary_error_detection.csv`, 40 participants (`en_exp_awareness_<nn>`) | The 864 sentences of the English (controlled) experiment (`en_exp`, materials in `en_experimental/`): 72 base items, each in a short, medium and long version, each `original`, `swap-1`, `swap-3` or `random`: 12 conditions (`<version>_<length>`). On each trial a binary error detection question (`exp_b_comprehension`), then a rating (`exp_b`) | SI 5.2, binary error detection + acceptability ratings on the length-controlled materials |
-| `en_highlighted_errors/` | `data_en_highlighted_errors.csv`, 40 participants (`en_highlighted_<nn>`) | The 648 sentences of the English (controlled) experiment that are not shuffled (9 conditions), with every displaced word in bold red (`<b style="color:red;">`…`</b>` in `sentence`). Rating only (`exp_b`), with the prompt "Please rate how acceptable the sentence is (note that errors consisting of exchanged words are shown in red)" | SI 5.3, acceptability ratings with the errors highlighted |
+| `en_highlighted_errors/` | `data_en_highlighted_errors.csv`, 40 participants (`en_highlighted_<nn>`) | The 648 sentences of the English (controlled) experiment that are not shuffled (9 conditions), with every displaced word in bold red (`<b style="color:red;">`…`</b>` in `sentence`). Rating only (`exp_b`), with the prompt "Please rate how acceptable the sentence is (note that errors consisting of exchanged words are shown in red)" | SI 5.4, acceptability ratings with the errors highlighted |
 | `en_artificial_exchange_identification/` | None (materials only) | 27 constructed items, each in a short, medium and long version, each `original`, `swap-1` or `swap-3`: 9 conditions (`<version>_<length>`), 243 sentences | The source of the materials of the three studies below |
-| `en_artificial_binary_error_detection/` | `en_artificial_binary_error_detection_data.csv`, 100 participants | The same 243 sentences. Binary error detection, then rating | SI 5.5, binary error detection + acceptability ratings (5.6 reads its responses, to drop the people who took both) |
-| `en_artificial_acceptability_ratings/` | `en_artificial_acceptability_ratings_data.csv`, 101 participants | The same 243 sentences. Rating only | SI 5.4, acceptability ratings only, and the source of the `en_artificial` sentences in `slor_morcela_scores.csv` |
-| `en_artificial_exchange_identification_acceptability/` | `en_artificial_exchange_identification_acceptability_data.csv`, 100 participants | The same 243 sentences. Exchange identification, then rating | SI 5.6, exchange identification + acceptability ratings (5.5 reads its responses likewise) |
+| `en_artificial_binary_error_detection/` | `en_artificial_binary_error_detection_data.csv`, 100 participants | The same 243 sentences. Binary error detection, then rating | SI 5.3, binary error detection + acceptability ratings (5.5 reads its responses, to drop the people who took both) |
+| `en_artificial_acceptability_ratings/` | `en_artificial_acceptability_ratings_data.csv`, 101 participants | The same 243 sentences. Rating only | SI 5.6, acceptability ratings only, and the source of the `en_artificial` sentences in `slor_morcela_scores.csv` |
+| `en_artificial_exchange_identification_acceptability/` | `en_artificial_exchange_identification_acceptability_data.csv`, 100 participants | The same 243 sentences. Exchange identification, then rating | SI 5.5, exchange identification + acceptability ratings (5.3 reads its responses likewise) |
 
 Three people took both `en_artificial_binary_error_detection` and
-`en_artificial_exchange_identification_acceptability`. Sections 5.5 and 5.6 match
+`en_artificial_exchange_identification_acceptability`. Sections 5.3 and 5.5 match
 the two response files on `participant_id` and drop them from both.
 
 ## Response files
